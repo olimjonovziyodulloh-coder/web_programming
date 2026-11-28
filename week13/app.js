@@ -523,84 +523,6 @@
       h("p", { className: "demo-hint" }, "Test it: click the label, then tab through using only the keyboard.")
     );
   }
-  /* ------------------------------------------------------------------ */
-  /* Course Feedback Form — RDR2 styled                                  */
-  /* ------------------------------------------------------------------ */
-  function CourseFeedback() {
-    var RATINGS = [5, 4, 3];
-    var TOPICS = ["HTML", "CSS", "JavaScript", "Git", "React"];
-    var MAX = 300;
-    var formState = useState({ name: "", studentId: "", rating: "", topics: [], comments: "" });
-    var form = formState[0]; var setForm = formState[1];
-    var errorsState = useState({}); var errors = errorsState[0]; var setErrors = errorsState[1];
-    var sentState = useState(false); var sent = sentState[0]; var setSent = sentState[1];
-
-    var missing = !form.name.trim() || !form.studentId || !form.rating;
-
-    function handleChange(e) {
-      var t = e.target; var name = t.name; var value = t.value; var type = t.type; var checked = t.checked;
-      setForm(function (prev) {
-        if (type === "checkbox") {
-          return Object.assign({}, prev, { topics: checked ? prev.topics.concat([value]) : prev.topics.filter(function (x) { return x !== value; }) });
-        }
-        return Object.assign({}, prev, { [name]: value });
-      });
-      setErrors(function (prev) { var n = Object.assign({}, prev); n[name] = undefined; return n; });
-    }
-    function handleSubmit(e) {
-      e.preventDefault();
-      var found = {};
-      if (!form.name.trim()) found.name = "Name is required.";
-      if (!/^\d{8}$/.test(form.studentId)) found.studentId = "Student ID must be exactly 8 digits.";
-      if (!form.rating) found.rating = "Choose a rating.";
-      setErrors(found);
-      if (Object.keys(found).length === 0) setSent(true);
-    }
-
-    if (sent) {
-      return h("div", { className: "rdr2 rdr2--done" },
-        h("h3", { className: "rdr2-title" }, "Thank you, " + form.name.trim() + "!"),
-        h("p", { className: "rdr2-text" }, "Your feedback was received."),
-        h("button", { type: "button", className: "rdr2-btn", onClick: function () { setForm({ name: "", studentId: "", rating: "", topics: [], comments: "" }); setSent(false); } }, "Give more feedback"));
-    }
-
-    return h("form", { className: "rdr2", onSubmit: handleSubmit, noValidate: true },
-      h("p", { className: "rdr2-eyebrow" }, "Course Evaluation"),
-      h("h3", { className: "rdr2-title" }, "Share your feedback"),
-      h("div", { className: "rdr2-field" },
-        h("label", { className: "rdr2-label", htmlFor: "cf-name" }, "Student name"),
-        h("input", { id: "cf-name", className: "rdr2-input", name: "name", value: form.name, onChange: handleChange, autoComplete: "name" }),
-        errors.name && h("p", { className: "rdr2-error" }, errors.name)),
-      h("div", { className: "rdr2-field" },
-        h("label", { className: "rdr2-label", htmlFor: "cf-id" }, "Student ID"),
-        h("input", { id: "cf-id", className: "rdr2-input", name: "studentId", type: "text", inputMode: "numeric", value: form.studentId, onChange: handleChange, placeholder: "8 digits" }),
-        h("p", { className: "rdr2-hint" }, "8 digits"),
-        errors.studentId && h("p", { className: "rdr2-error" }, errors.studentId)),
-      h("fieldset", { className: "rdr2-fieldset", "aria-describedby": errors.rating ? "cf-rating-error" : undefined },
-        h("legend", { className: "rdr2-legend" }, "Rating"),
-        RATINGS.map(function (n) {
-          return h("label", { key: n, className: "rdr2-choice" },
-            h("input", { type: "radio", name: "rating", value: n, checked: form.rating === String(n), onChange: handleChange }),
-            h("span", { className: "rdr2-stars", "aria-hidden": "true" }, "\u2b50".repeat(n)),
-            h("span", { className: "rdr2-sr" }, n + " stars"));
-        }),
-        errors.rating && h("p", { id: "cf-rating-error", className: "rdr2-error" }, errors.rating)),
-      h("fieldset", { className: "rdr2-fieldset" },
-        h("legend", { className: "rdr2-legend" }, "Topics covered well (optional)"),
-        TOPICS.map(function (topic) {
-          return h("label", { key: topic, className: "rdr2-choice" },
-            h("input", { type: "checkbox", name: "topics", value: topic, checked: form.topics.indexOf(topic) !== -1, onChange: handleChange }),
-            " " + topic);
-        })),
-      h("div", { className: "rdr2-field" },
-        h("label", { className: "rdr2-label", htmlFor: "cf-comments" }, "Comments"),
-        h("textarea", { id: "cf-comments", className: "rdr2-input", name: "comments", value: form.comments, onChange: handleChange, rows: 3, maxLength: MAX }),
-        h("p", { className: "rdr2-hint" }, form.comments.length + " / " + MAX)),
-      h("button", { type: "submit", className: "rdr2-btn", disabled: missing }, "Send feedback"),
-      missing && h("p", { className: "rdr2-hint" }, "Fill in your name, student ID and a rating to send.")
-    );
-  }
-
   mount("controlled-vs-uncontrolled", ControlledVsUncontrolled);
   mount("search-bar", SearchBar);
   mount("preference-form", PreferenceForm);
@@ -611,7 +533,6 @@
   mount("profile-editor", ProfileEditor);
   mount("multi-step", MultiStepRegistration);
   mount("accessible-form", AccessibleForm);
-  mount("course-feedback", CourseFeedback);
   mount("bio-field", BioField);
   mount("contact-form", ContactForm);
   mount("skill-picker", SkillPicker);

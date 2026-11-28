@@ -231,6 +231,18 @@
 
   <main id="main">
     <div class="section-heading">
+      <h2>React in my personal page</h2>
+      <p>Portfolio contact form</p>
+    </div>
+
+    <p class="note">
+      The portfolio's contact section now has a controlled React form (name,
+      email, message) with validation and an errors object, built with the
+      Week 13 multi-field handler pattern.
+      <a href="../portfolio/">Open the portfolio &rarr;</a>
+    </p>
+
+    <div class="section-heading">
       <h2>Form samples</h2>
       <p>Controlled components and friends</p>
     </div>
@@ -415,40 +427,26 @@ onChange={e =&gt; toggle(skill, e.target.checked)}</code></pre></details>
 
     <div class="section-heading section-heading-spaced">
       <h2>Practice Challenge — Course Evaluation Form</h2>
-      <p>Red Dead Redemption 2 styled form</p>
+      <p>Spider-Man themed live app</p>
     </div>
 
     <p class="note">
       A course feedback form: student name, 8-digit student ID, star rating,
       optional topics, and comments with a live 300-character counter.
-      Validates on submit, thanks the student by name, and disables the
-      submit button while a required field is empty.
+      Submit anonymously or with your student ID and name. Validates on
+      submit, thanks the student by name, and disables the submit button
+      while a required field is empty.
     </p>
 
     <div class="exercise-grid">
       <article class="exercise-card exercise-card--wide" id="challenge-eval">
         <header class="exercise-head"><span class="exercise-tag">EVAL</span><h3>Course evaluation form</h3></header>
-        <p class="exercise-desc">Red Dead Redemption 2 styled form. The form only — the rest of the page keeps the archive theme.</p>
-        <div class="demo rdr2-wrap" data-demo="course-feedback">
-          <noscript><p class="demo-fallback">This interactive demo needs JavaScript. The code is below.</p></noscript>
+        <p class="exercise-desc">A Spider-Man themed feedback form (blue and red, glowy). Open the live app to try it.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="course-feedback.html">Open live app &rarr;</a>
         </div>
-        <details class="code-disclosure"><summary>View React code</summary><pre><code>const missing = !form.name.trim() || !form.studentId || !form.rating;
-// ...
-<button type="submit" disabled={missing}>Send feedback</button></code></pre></details>
       </article>
     </div>
-
-    <div class="section-heading section-heading-spaced">
-      <h2>React in my personal page</h2>
-      <p>Portfolio contact form</p>
-    </div>
-
-    <p class="note">
-      The portfolio's contact section now has a controlled React form (name,
-      email, message) with validation and an errors object, built with the
-      Week 13 multi-field handler pattern.
-      <a href="../portfolio/">Open the portfolio &rarr;</a>
-    </p>
 
     <div class="section-heading section-heading-spaced">
       <h2>Key takeaways</h2>

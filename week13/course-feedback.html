@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0a14">
+  <meta name="description" content="Course Evaluation Form — a Spider-Man themed feedback form for the Web Programming course. Submit anonymously or with your student ID.">
+  <title>Course Evaluation Form · Web Programming</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap"></noscript>
+
+  <style>
+    :root{
+      --bg:#0a0a14; --panel:#12121f; --panel-hi:#1a1a2e; --line:#2a2a4a;
+      --crimson:#e23636; --crimson-deep:#7a1a1a; --crimson-glow:rgba(226,54,54,0.35);
+      --blue:#1e6fd9; --blue-deep:#0d3a7a; --blue-glow:rgba(30,111,217,0.35);
+      --gold:#f5c518; --gold-soft:#b8924f; --gold-light:#ffe066;
+      --text:#e8eaf6; --muted:#8a8fa8; --web:#7a8cff;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:"Inter",Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;position:relative;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at 80% 0%,rgba(226,54,54,0.18),transparent 50%),radial-gradient(ellipse at 10% 100%,rgba(30,111,217,0.22),transparent 50%)}
+    a{color:var(--gold)} a:hover{color:var(--gold-light)}
+    a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .skip-link{position:absolute;left:-9999px;top:0.5rem;z-index:9999;background:#1a2744;color:#fff;padding:0.55rem 1rem;text-decoration:none;font-size:14px;border:2px solid var(--gold)}
+    .skip-link:focus{left:0.5rem}
+    body > header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:22px 24px 56px}
+    .header-top{max-width:1000px;margin:0 auto 40px;padding-bottom:14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted);position:relative;z-index:1}
+    .header-top strong{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.6px;color:#c7c0b8}
+    .header-top a{color:#c7c0b8} .header-top a:hover{color:var(--gold)}
+    .web{position:absolute;top:0;left:0;width:300px;height:300px;opacity:0.18;pointer-events:none;z-index:0}
+    .reactor{position:absolute;top:50%;right:max(-120px,calc(50% - 640px));width:420px;height:420px;transform:translateY(-50%);opacity:0.25;pointer-events:none;z-index:0}
+    .reactor .ring-slow{transform-origin:200px 200px;animation:spin 120s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .header-content{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+    .kicker{color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+    h1{margin-top:10px;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:clamp(40px,8vw,78px);line-height:1;font-weight:700;letter-spacing:1px;color:#efe9e1;text-shadow:0 0 24px var(--crimson-glow)}
+    .subtitle{margin-top:18px;max-width:620px;color:var(--muted);font-size:15px}
+    .student{display:inline-block;margin-top:26px;padding:12px 18px 12px 16px;border-style:solid;border-width:0 0 0 3px;border-image:linear-gradient(var(--crimson),var(--blue)) 1;background:linear-gradient(90deg,rgba(226,54,54,0.18),transparent)}
+    .student-name{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:0.5px;color:#f0e6d6;line-height:1.2}
+    .student-id{margin-top:2px;font-size:13px;color:var(--muted)}
+    .student-id strong{color:var(--gold);font-weight:500;letter-spacing:1px}
+    .topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;list-style:none}
+    .topics li{border:1px solid var(--line);border-left:2px solid var(--crimson);padding:5px 12px;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:0.5px;color:#c7c0b8;background:rgba(255,255,255,0.02)}
+    .topics li:nth-child(even){border-left-color:var(--blue)}
+    main{max-width:1000px;margin:0 auto;padding:44px 24px 64px}
+    footer{text-align:center;padding:28px 20px;border-top:1px solid var(--line);background:rgba(10,9,10,0.7)}
+    footer p{color:var(--muted);font-size:13px}
+    @media (max-width:600px){body > header{padding:18px 18px 40px} .header-top{margin-bottom:28px;flex-direction:column;align-items:flex-start;gap:4px} .web{width:200px;height:200px} .reactor{width:280px;height:280px;right:-90px;opacity:0.18} main{padding:28px 14px 40px}}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reactor .ring-slow{animation:none}*,*::before,*::after{transition:none !important}}
+
+    /* Spider-Man styled form */
+    .spider-form{position:relative;background:linear-gradient(180deg,#0d0d1a 0%,#050510 100%);border:2px solid var(--crimson);padding:28px 24px;display:grid;gap:16px;box-shadow:0 0 40px var(--crimson-glow),0 0 80px var(--blue-glow),inset 0 0 40px rgba(0,0,0,0.5);overflow:hidden}
+    .spider-form::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,var(--crimson-glow),transparent 40%),radial-gradient(circle at 80% 100%,var(--blue-glow),transparent 40%);pointer-events:none;opacity:0.6}
+    .spider-form > *{position:relative;z-index:1}
+    .spider-eyebrow{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--blue);margin:0;text-shadow:0 0 8px var(--blue-glow)}
+    .spider-title{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:0.05em;color:#fff;margin:0;text-shadow:0 0 12px var(--crimson-glow),0 0 24px var(--blue-glow)}
+    .spider-field{display:grid;gap:6px}
+    .spider-label{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue);text-shadow:0 0 6px var(--blue-glow)}
+    .spider-input{width:100%;padding:10px 12px;background:rgba(0,0,0,0.5);border:1px solid var(--blue);color:var(--text);font-family:"Inter",Arial,Helvetica,sans-serif;font-size:14px;transition:border-color 0.2s,box-shadow 0.2s}
+    .spider-input:focus{outline:2px solid var(--crimson);outline-offset:2px;border-color:var(--crimson);box-shadow:0 0 12px var(--crimson-glow)}
+    .spider-fieldset{border:1px solid var(--blue);padding:12px;display:grid;gap:8px;background:rgba(0,0,0,0.25)}
+    .spider-legend{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;color:var(--crimson);padding:0 6px;text-shadow:0 0 6px var(--crimson-glow)}
+    .spider-choice{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif}
+    .spider-choice input{accent-color:var(--crimson)}
+    .spider-stars{color:var(--gold);letter-spacing:2px;text-shadow:0 0 6px rgba(245,197,24,0.5)}
+    .spider-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .spider-error{color:var(--crimson);font-size:12px;margin:2px 0 0;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;text-shadow:0 0 6px var(--crimson-glow)}
+    .spider-hint{color:var(--muted);font-size:11px;margin:2px 0 0}
+    .spider-btn{padding:12px 20px;background:linear-gradient(180deg,var(--crimson) 0%,var(--crimson-deep) 100%);border:1px solid var(--blue);color:#fff;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 16px var(--crimson-glow),0 4px 12px rgba(0,0,0,0.4);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+    .spider-btn:hover:not(:disabled){background:linear-gradient(180deg,#ff4d4d 0%,#9c2b2b 100%);box-shadow:0 0 24px var(--crimson-glow),0 0 12px var(--blue-glow)}
+    .spider-btn:disabled{opacity:0.4;cursor:not-allowed}
+    .spider--done{border-top-color:var(--blue)}
+    .anon-toggle{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(30,111,217,0.08);border:1px solid var(--blue);color:var(--text);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.1em}
+    .anon-toggle input{accent-color:var(--blue);width:16px;height:16px}
+    .anon-note{color:var(--muted);font-size:11px;margin-left:26px}
+    @media (max-width:600px){.spider-form{padding:18px 14px}.spider-title{font-size:20px}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <svg class="web" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      <path d="M0 0L300 0M0 0L290 78M0 0L260 150M0 0L212 212M0 0L150 260M0 0L78 290M0 0L0 300M55 0 Q47 6 53 14M53 14 Q44 18 48 27M48 27 Q38 29 39 39M39 39 Q29 38 28 48M28 48 Q18 44 14 53M14 53 Q6 47 0 55M110 0 Q94 12 106 28M106 28 Q87 36 95 55M95 55 Q75 58 78 78M78 78 Q58 75 55 95M55 95 Q36 87 28 106M28 106 Q12 94 0 110M165 0 Q141 19 159 43M159 43 Q131 54 143 82M143 82 Q113 86 117 117M117 117 Q86 113 83 143M83 143 Q54 131 43 159M43 159 Q19 141 0 165M220 0 Q188 25 213 57M213 57 Q175 72 191 110M191 110 Q150 115 156 156M156 156 Q115 150 110 191M110 191 Q72 175 57 213M57 213 Q25 188 0 220M275 0 Q234 31 266 71M266 71 Q218 91 238 137M238 137 Q188 144 194 194M194 194 Q144 188 138 238M138 238 Q91 218 71 266M71 266 Q31 234 0 275" fill="none" stroke="var(--web)" stroke-width="1.2"/>
+    </svg>
+    <svg class="reactor" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="var(--reactor)" stroke-width="2">
+        <circle cx="200" cy="200" r="190" stroke-width="1"/>
+        <circle cx="200" cy="200" r="150"/>
+        <circle cx="200" cy="200" r="70"/>
+        <circle cx="200" cy="200" r="30" stroke-width="3"/>
+        <g class="ring-slow" stroke-width="14" stroke-dasharray="38 22"><circle cx="200" cy="200" r="110"/></g>
+        <g stroke-width="1">
+          <line x1="200" y1="10" x2="200" y2="50"/><line x1="200" y1="350" x2="200" y2="390"/>
+          <line x1="10" y1="200" x2="50" y2="200"/><line x1="350" y1="200" x2="390" y2="200"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="header-top">
+      <strong>Olimjonov Ziyodulloh</strong>
+      <span>Week 13 · <a href="../index.html">Course archive</a></span>
+    </div>
+
+    <div class="header-content">
+      <p class="kicker">Web Programming · K0126002 · Week 13</p>
+      <h1>Course Evaluation</h1>
+      <p class="subtitle">
+        A Spider-Man themed feedback form. Submit anonymously or with your
+        student ID and name.
+      </p>
+
+      <div class="student">
+        <p class="student-name">Olimjonov Ziyodulloh</p>
+        <p class="student-id">Student ID <strong>202537557</strong></p>
+      </div>
+
+      <ul class="topics">
+        <li>React forms</li>
+        <li>Controlled inputs</li>
+        <li>Validation</li>
+        <li>Spider-Man theme</li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="course-feedback-root"></div>
+
+    <nav class="page-nav" aria-label="Related pages" style="margin-top:36px">
+      <a class="btn" href="task1.html">Back to Week 13 tasks</a>
+      <a class="btn" href="../index.html">Course archive</a>
+    </nav>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Olimjonov Ziyodulloh · Student ID 202537557 · Web Programming course</p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script defer src="course-feedback.js"></script>
+</body>
+</html>
+'''
+
+open('week13/course-feedback.html', 'w', encoding='utf-8').write(head)
+print('wrote course-feedback.html', len(head))
+PY
