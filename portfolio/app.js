@@ -564,6 +564,49 @@
     );
   }
 
+  /* ----------------------------------------------------------- contact form */
+
+  function ContactForm() {
+    var formState = useState({ name: "", email: "", message: "" });
+    var form = formState[0]; var setForm = formState[1];
+    var errorsState = useState({}); var errors = errorsState[0]; var setErrors = errorsState[1];
+    var submittedState = useState(false); var submitted = submittedState[0]; var setSubmitted = submittedState[1];
+
+    function handleChange(e) {
+      var t = e.target;
+      setForm(function (p) { var n = Object.assign({}, p); n[t.name] = t.value; return n; });
+      setErrors(function (p) { var n = Object.assign({}, p); n[t.name] = ""; return n; });
+    }
+    function handleSubmit(e) {
+      e.preventDefault();
+      var errs = {};
+      if (!form.name.trim()) errs.name = "Name is required";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Enter a valid email";
+      if (!form.message.trim()) errs.message = "Message is required";
+      if (Object.keys(errs).length) { setErrors(errs); return; }
+      setSubmitted(true);
+    }
+
+    if (submitted) {
+      return h("p", { className: "contact-thanks" }, "Thanks, " + form.name + ". I\u2019ll reply soon.");
+    }
+    return h("form", { className: "contact-form", onSubmit: handleSubmit, noValidate: true },
+      h("div", { className: "contact-field" },
+        h("label", { htmlFor: "cf-name" }, "Name"),
+        h("input", { id: "cf-name", className: "contact-input", name: "name", value: form.name, onChange: handleChange, placeholder: "Your name" }),
+        errors.name && h("span", { className: "contact-error" }, errors.name)),
+      h("div", { className: "contact-field" },
+        h("label", { htmlFor: "cf-email" }, "Email"),
+        h("input", { id: "cf-email", className: "contact-input", name: "email", type: "email", value: form.email, onChange: handleChange, placeholder: "you@example.com" }),
+        errors.email && h("span", { className: "contact-error" }, errors.email)),
+      h("div", { className: "contact-field" },
+        h("label", { htmlFor: "cf-message" }, "Message"),
+        h("textarea", { id: "cf-message", className: "contact-input", name: "message", value: form.message, onChange: handleChange, rows: 4, placeholder: "What are you working on?" }),
+        errors.message && h("span", { className: "contact-error" }, errors.message)),
+      h("button", { type: "submit", className: "btn btn-primary" }, "Send message")
+    );
+  }
+
   /* ----------------------------------------------------------- theme toggle */
 
   function ThemeToggle() {
@@ -612,4 +655,10 @@
   if (toggleRoot) {
     ReactDOM.createRoot(toggleRoot).render(h(ThemeToggle));
   }
+
+  var contactRoot = document.getElementById("contact-form-root");
+  if (contactRoot && window.ReactDOM) {
+    ReactDOM.createRoot(contactRoot).render(h(ContactForm));
+  }
+
 })();

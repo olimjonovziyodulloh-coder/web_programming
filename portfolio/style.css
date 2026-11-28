@@ -1356,3 +1356,56 @@ footer {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
+
+/* ---------- Contact form ---------- */
+
+.contact-form-wrap {
+  margin-top: 28px;
+  max-width: 560px;
+}
+
+.contact-form {
+  display: grid;
+  gap: 16px;
+}
+
+.contact-field {
+  display: grid;
+  gap: 6px;
+}
+
+.contact-field label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contact-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  font: 0.9rem/1.5 var(--body);
+}
+
+.contact-input:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-color: var(--gold);
+}
+
+.contact-error {
+  font-size: 0.8rem;
+  color: var(--crimson);
+}
+
+.contact-thanks {
+  padding: 16px;
+  border-left: 3px solid var(--gold);
+  background: var(--surface);
+  color: var(--text);
+}
