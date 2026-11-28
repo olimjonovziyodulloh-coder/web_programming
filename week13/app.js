@@ -437,11 +437,19 @@
   function BioField() {
     var bioState = useState(""); var bio = bioState[0]; var setBio = bioState[1];
     var MAX = 200;
+    var full = bio.length >= MAX;
     return h(
       "div",
       { className: "effect-demo" },
-      h("textarea", { className: "field-input", value: bio, onChange: function (e) { setBio(e.target.value.slice(0, MAX)); }, rows: 4, placeholder: "Your bio", disabled: bio.length >= MAX }),
-      h("p", { className: "result-count", style: { color: MAX - bio.length < 20 ? "var(--crimson)" : "var(--muted)" } }, bio.length + " / " + MAX)
+      h("label", { className: "visually-hidden", htmlFor: "bio-text" }, "Your bio"),
+      h("textarea", { id: "bio-text", className: "field-input", value: bio, onChange: function (e) { setBio(e.target.value.slice(0, MAX)); }, rows: 4, placeholder: "Your bio", disabled: full, "aria-describedby": "bio-count" }),
+      h("p", { id: "bio-count", className: "result-count", style: { color: MAX - bio.length < 20 ? "var(--crimson)" : "var(--muted)" } }, bio.length + " / " + MAX),
+      /* a disabled box cannot be edited, so give the writer a way back */
+      full && h("div", null,
+        h("p", { className: "status-line", role: "status" }, "Limit reached."),
+        h("div", { className: "btn-row" },
+          h("button", { type: "button", className: "btn", onClick: function () { setBio(bio.slice(0, -20)); } }, "Remove last 20"),
+          h("button", { type: "button", className: "btn", onClick: function () { setBio(""); } }, "Clear")))
     );
   }
 
@@ -452,33 +460,45 @@
     var formState = useState({ name: "", email: "", message: "" });
     var form = formState[0]; var setForm = formState[1];
     var errorsState = useState({}); var errors = errorsState[0]; var setErrors = errorsState[1];
-    var submittedState = useState(false); var submitted = submittedState[0]; var setSubmitted = submittedState[1];
+    var sentState = useState(""); var sent = sentState[0]; var setSent = sentState[1];
+    var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     function handleChange(e) {
       var t = e.target;
       setForm(function (p) { var n = Object.assign({}, p); n[t.name] = t.value; return n; });
       setErrors(function (p) { var n = Object.assign({}, p); n[t.name] = ""; return n; });
+      setSent("");
     }
     function handleSubmit(e) {
       e.preventDefault();
       var errs = {};
       if (!form.name.trim()) errs.name = "Name is required";
       if (!form.email.trim()) errs.email = "Email is required";
+      else if (!EMAIL.test(form.email)) errs.email = "Enter a valid email address";
       if (!form.message.trim()) errs.message = "Message is required";
-      if (Object.keys(errs).length) { setErrors(errs); return; }
-      setSubmitted(true);
+      setErrors(errs);
+      if (Object.keys(errs).length) return;
+      setSent(form.name.trim());
+      setForm({ name: "", email: "", message: "" });
     }
-    if (submitted) return h("p", { className: "status-line" }, "Thank you, " + form.name + "! We'll be in touch.");
     return h(
-      "form",
-      { onSubmit: handleSubmit, className: "effect-demo" },
-      ["name", "email", "message"].map(function (field) {
-        return h("div", { key: field, className: "field-stack" },
-          field === "message"
-            ? h("textarea", { className: "field-input", name: field, value: form[field], onChange: handleChange, rows: 4, placeholder: field })
-            : h("input", { className: "field-input", name: field, value: form[field], onChange: handleChange, placeholder: field, type: field === "email" ? "email" : "text" }),
-          errors[field] && h("p", { className: "status-line status-line--error" }, errors[field]));
-      }),
-      h("button", { className: "btn btn-primary", type: "submit" }, "Send")
+      "div",
+      { className: "field-stack" },
+      sent
+        ? h("p", { className: "status-line", role: "status" }, "Thank you, " + sent + "! We'll be in touch.")
+        : null,
+      h(
+        "form",
+        { onSubmit: handleSubmit, noValidate: true, className: "field-stack" },
+        ["name", "email", "message"].map(function (field) {
+          return h("div", { key: field, className: "field-stack" },
+            h("label", { className: "visually-hidden", htmlFor: "cf-" + field }, field),
+            field === "message"
+              ? h("textarea", { id: "cf-" + field, className: "field-input", name: field, value: form[field], onChange: handleChange, rows: 4, placeholder: field })
+              : h("input", { id: "cf-" + field, className: "field-input", name: field, value: form[field], onChange: handleChange, placeholder: field, type: field === "email" ? "email" : "text" }),
+            errors[field] && h("p", { className: "status-line status-line--error" }, errors[field]));
+        }),
+        h("button", { className: "btn btn-primary", type: "submit" }, "Send")
+      )
     );
   }
 
@@ -494,8 +514,8 @@
     return h(
       "div",
       { className: "effect-demo" },
-      h("p", null, "Selected: " + selected.length + " / 3"),
-      selected.length > 3 && h("p", { className: "status-line status-line--error" }, "Please select at most 3 skills."),
+      h("p", { className: "result-count", "aria-live": "polite" }, "Selected: " + selected.length + " / 3"),
+      h("p", { className: "status-line status-line--error", role: "alert" }, selected.length > 3 ? "Please select at most 3 skills." : ""),
       SKILLS.map(function (skill) {
         return h("label", { key: skill, className: "todo-check" },
           h("input", { type: "checkbox", checked: selected.indexOf(skill) !== -1, onChange: function (e) { toggle(skill, e.target.checked); } }),
