@@ -523,163 +523,81 @@
       h("p", { className: "demo-hint" }, "Test it: click the label, then tab through using only the keyboard.")
     );
   }
-
   /* ------------------------------------------------------------------ */
-  /* Common mistakes                                                    */
+  /* Course Feedback Form — RDR2 styled                                  */
   /* ------------------------------------------------------------------ */
-  function CommonMistakes() {
-    var formState = useState({ name: "" }); var form = formState[0]; var setForm = formState[1];
-    var fixedState = useState({ name: "" }); var fixed = fixedState[0]; var setFixed = fixedState[1];
-    var loadingState = useState(false); var loading = loadingState[0]; var setLoading = loadingState[1];
-    var countState = useState(0); var count = countState[0]; var setCount = countState[1];
-    var vState = useState(""); var v = vState[0]; var setV = vState[1];
-    var touched4State = useState(false); var touched4 = touched4State[0]; var setTouched4 = touched4State[1];
-    var err4 = touched4 && v.trim() === "" ? "Required" : "";
-    function submitSlow(e) { e.preventDefault(); setCount(function (c) { return c + 1; }); setLoading(true); setTimeout(function () { setLoading(false); }, 1500); }
-    return h(
-      "div",
-      { className: "effect-demo" },
-      h("h4", { className: "demo-hint", style: { margin: 0 } }, "1. Mutating state (bug) vs fixed"),
-      h("input", { className: "field-input", value: form.name, onChange: function (e) { form.name = e.target.value; setForm(form); }, placeholder: "mutating: looks stuck" }),
-      h("input", { className: "field-input", value: fixed.name, onChange: function (e) { setFixed(function (p) { var n = Object.assign({}, p); n.name = e.target.value; return n; }); }, placeholder: "fixed: works" }),
-      h("h4", { className: "demo-hint", style: { margin: "8px 0 0" } }, "2. No disabled state (double submit)"),
-      h("form", { onSubmit: submitSlow },
-        h("button", { className: "btn btn-primary", type: "submit", disabled: loading }, loading ? "Submitting..." : "Submit"),
-        h("span", { className: "demo-hint" }, " requests sent: " + count)),
-      h("h4", { className: "demo-hint", style: { margin: "8px 0 0" } }, "3. Label link"),
-      h("p", null, h("label", null, "Name (not linked): "), h("input", { id: "nolink" })),
-      h("p", null, h("label", { htmlFor: "linked" }, "Name (linked): "), h("input", { id: "linked" })),
-      h("small", { className: "demo-hint" }, "Click each label: only the linked one focuses its input."),
-      h("h4", { className: "demo-hint", style: { margin: "8px 0 0" } }, "4. Validate on blur"),
-      h("input", { className: "field-input", value: v, onChange: function (e) { setV(e.target.value); }, onBlur: function () { setTouched4(true); }, placeholder: "type then blur" }),
-      err4 && h("span", { className: "status-line status-line--error" }, " " + err4)
-    );
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Quizzes — 8 questions                                              */
-  /* ------------------------------------------------------------------ */
-  var formQuizzes = [
-    { q: "Which of these inputs is a controlled component?", o: ["<input defaultValue=\"Kim\" />", "<input ref={inputRef} />", "<input value={name} onChange={e => setName(e.target.value)} />", "<input onChange={e => setName(e.target.value)} />", "<input type=\"file\" />"], a: 2, r: "value + onChange makes state the single source of truth." },
-    { q: "Which attribute holds the on/off state of a controlled checkbox?", o: ["value={agree}", "selected={agree}", "defaultValue={agree}", "onClick={agree}", "checked={agree}"], a: 4, r: "Checkboxes and radios use checked (a boolean); read e.target.checked." },
-    { q: "In setForm(prev => ({ ...prev, [name]: value })), what does [name] do?", o: ["Creates an array", "Uses the variable's value as the property key", "Copies only the 'name' property", "Marks the field required", "Deletes the property"], a: 1, r: "Computed property key: if name is \"email\", the object gets key email." },
-    { q: "What happens if an onSubmit handler does NOT call e.preventDefault()?", o: ["React cancels automatically", "The handler is skipped", "React saves to localStorage", "The browser reloads the page and state is lost", "Only the first field is submitted"], a: 3, r: "The default action of a submitted form is a navigation request that reloads the page." },
-    { q: "In the validate() pattern, how does handleSubmit know the form is valid?", o: ["The returned errors object has no keys", "validate() returns true", "alert() was never called", "aria-invalid is set", "The form state is null"], a: 0, r: "validate() collects one entry per problem; an empty object means no problems." },
-    { q: "Which task REQUIRES reading the DOM through a ref instead of controlled state?", o: ["Showing validation feedback as you type", "Converting typed text to uppercase live", "Reading the file chosen in <input type=\"file\">", "Pre-filling a field with saved data", "Disabling Submit until fields are valid"], a: 2, r: "A file input's value is read-only for security, so it cannot be controlled." },
-    { q: "Which attribute links an error message to its input so screen readers announce it?", o: ["htmlFor", "aria-required", "aria-label", "tabIndex", "aria-describedby=\"email-error\""], a: 4, r: "aria-describedby points at the element that describes the input." },
-    { q: "A controlled input looks stuck: typing does nothing. The handler is form.name = e.target.value; setForm(form). Why?", o: ["setForm is asynchronous", "The state object is the same reference, so React sees no change", "Controlled inputs cannot hold objects", "onChange only fires on blur", "The name attribute is missing"], a: 1, r: "Mutating and re-passing the same object looks unchanged, so React does not re-render." }
-  ];
-
-  function FormQuiz() {
-    var idxState = useState(0); var idx = idxState[0]; var setIdx = idxState[1];
-    var scoreState = useState(0); var score = scoreState[0]; var setScore = scoreState[1];
-    var chosenState = useState(null); var chosen = chosenState[0]; var setChosen = chosenState[1];
-    var doneState = useState(false); var done = doneState[0]; var setDone = doneState[1];
-    var q = formQuizzes[idx];
-
-    function pick(i) {
-      if (chosen !== null) return;
-      setChosen(i);
-      if (i === q.a) setScore(function (n) { return n + 1; });
-    }
-    function next() {
-      if (idx + 1 >= formQuizzes.length) { setDone(true); return; }
-      setIdx(function (n) { return n + 1; });
-      setChosen(null);
-    }
-    function restart() { setIdx(0); setScore(0); setChosen(null); setDone(false); }
-
-    if (done) {
-      return h("div", { className: "effect-demo" },
-        h("p", { className: "quiz-q" }, "Finished. Score: ", h("strong", null, score + " / " + formQuizzes.length)),
-        h("div", { className: "btn-row" },
-          h("button", { type: "button", className: "btn btn-primary", onClick: restart }, "Try again")));
-    }
-    return h("div", { className: "effect-demo" },
-      h("p", { className: "quiz-q" }, (idx + 1) + ". " + q.q),
-      h("ul", { className: "quiz-options" },
-        q.o.map(function (opt, i) {
-          var cls = "quiz-option";
-          if (chosen !== null) {
-            if (i === q.a) cls += " quiz-option--correct";
-            else if (i === chosen) cls += " quiz-option--wrong";
-          }
-          return h("li", { key: i },
-            h("button", { type: "button", className: cls, disabled: chosen !== null, onClick: function () { pick(i); } }, opt));
-        })),
-      chosen !== null && h("div", { className: "quiz-feedback" },
-        h("p", { className: chosen === q.a ? "quiz-ok" : "quiz-bad" }, chosen === q.a ? "Correct" : "Not quite"),
-        h("p", { className: "quiz-reason" }, q.r)),
-      chosen !== null && h("div", { className: "btn-row" },
-        h("button", { type: "button", className: "btn btn-primary", onClick: next },
-          idx + 1 >= formQuizzes.length ? "See score" : "Next question"))
-    );
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Study Guide E1 — BioField (live char counter)                      */
-  /* ------------------------------------------------------------------ */
-  function BioField() {
-    var bioState = useState(""); var bio = bioState[0]; var setBio = bioState[1];
-    var MAX = 200;
-    return h("div", { className: "effect-demo" },
-      h("textarea", { className: "field-input", value: bio, onChange: function (e) { setBio(e.target.value.slice(0, MAX)); }, rows: 4, placeholder: "Your bio", disabled: bio.length >= MAX }),
-      h("p", { className: "result-count", style: { color: MAX - bio.length < 20 ? "var(--crimson)" : "var(--muted)" } }, bio.length + " / " + MAX)
-    );
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Study Guide E2 — ContactForm                                       */
-  /* ------------------------------------------------------------------ */
-  function ContactForm() {
-    var formState = useState({ name: "", email: "", message: "" });
+  function CourseFeedback() {
+    var RATINGS = [5, 4, 3];
+    var TOPICS = ["HTML", "CSS", "JavaScript", "Git", "React"];
+    var MAX = 300;
+    var formState = useState({ name: "", studentId: "", rating: "", topics: [], comments: "" });
     var form = formState[0]; var setForm = formState[1];
     var errorsState = useState({}); var errors = errorsState[0]; var setErrors = errorsState[1];
-    var submittedState = useState(false); var submitted = submittedState[0]; var setSubmitted = submittedState[1];
+    var sentState = useState(false); var sent = sentState[0]; var setSent = sentState[1];
+
+    var missing = !form.name.trim() || !form.studentId || !form.rating;
+
     function handleChange(e) {
-      var t = e.target;
-      setForm(function (p) { var n = Object.assign({}, p); n[t.name] = t.value; return n; });
-      setErrors(function (p) { var n = Object.assign({}, p); n[t.name] = ""; return n; });
+      var t = e.target; var name = t.name; var value = t.value; var type = t.type; var checked = t.checked;
+      setForm(function (prev) {
+        if (type === "checkbox") {
+          return Object.assign({}, prev, { topics: checked ? prev.topics.concat([value]) : prev.topics.filter(function (x) { return x !== value; }) });
+        }
+        return Object.assign({}, prev, { [name]: value });
+      });
+      setErrors(function (prev) { var n = Object.assign({}, prev); n[name] = undefined; return n; });
     }
     function handleSubmit(e) {
       e.preventDefault();
-      var errs = {};
-      if (!form.name.trim()) errs.name = "Name is required";
-      if (!form.email.trim()) errs.email = "Email is required";
-      if (!form.message.trim()) errs.message = "Message is required";
-      if (Object.keys(errs).length) { setErrors(errs); return; }
-      setSubmitted(true);
+      var found = {};
+      if (!form.name.trim()) found.name = "Name is required.";
+      if (!/^\d{8}$/.test(form.studentId)) found.studentId = "Student ID must be exactly 8 digits.";
+      if (!form.rating) found.rating = "Choose a rating.";
+      setErrors(found);
+      if (Object.keys(found).length === 0) setSent(true);
     }
-    if (submitted) return h("p", { className: "status-line" }, "Thank you, " + form.name + "! We'll be in touch.");
-    return h("form", { onSubmit: handleSubmit, className: "effect-demo" },
-      ["name", "email", "message"].map(function (field) {
-        return h("div", { key: field, className: "field-stack" },
-          field === "message"
-            ? h("textarea", { className: "field-input", name: field, value: form[field], onChange: handleChange, rows: 4, placeholder: field })
-            : h("input", { className: "field-input", name: field, value: form[field], onChange: handleChange, placeholder: field, type: field === "email" ? "email" : "text" }),
-          errors[field] && h("p", { className: "status-line status-line--error" }, errors[field]));
-      }),
-      h("button", { className: "btn btn-primary", type: "submit" }, "Send")
-    );
-  }
 
-  /* ------------------------------------------------------------------ */
-  /* Study Guide E3 — SkillPicker                                       */
-  /* ------------------------------------------------------------------ */
-  function SkillPicker() {
-    var SKILLS = ["HTML", "CSS", "JavaScript", "React", "Node.js", "Python"];
-    var selState = useState([]); var selected = selState[0]; var setSelected = selState[1];
-    function toggle(skill, checked) {
-      setSelected(function (prev) { return checked ? prev.concat([skill]) : prev.filter(function (s) { return s !== skill; }); });
+    if (sent) {
+      return h("div", { className: "rdr2 rdr2--done" },
+        h("h3", { className: "rdr2-title" }, "Thank you, " + form.name.trim() + "!"),
+        h("p", { className: "rdr2-text" }, "Your feedback was received."),
+        h("button", { type: "button", className: "rdr2-btn", onClick: function () { setForm({ name: "", studentId: "", rating: "", topics: [], comments: "" }); setSent(false); } }, "Give more feedback"));
     }
-    return h("div", { className: "effect-demo" },
-      h("p", null, "Selected: " + selected.length + " / 3"),
-      selected.length > 3 && h("p", { className: "status-line status-line--error" }, "Please select at most 3 skills."),
-      SKILLS.map(function (skill) {
-        return h("label", { key: skill, className: "todo-check" },
-          h("input", { type: "checkbox", checked: selected.indexOf(skill) !== -1, onChange: function (e) { toggle(skill, e.target.checked); } }),
-          " " + skill);
-      })
+
+    return h("form", { className: "rdr2", onSubmit: handleSubmit, noValidate: true },
+      h("p", { className: "rdr2-eyebrow" }, "Course Evaluation"),
+      h("h3", { className: "rdr2-title" }, "Share your feedback"),
+      h("div", { className: "rdr2-field" },
+        h("label", { className: "rdr2-label", htmlFor: "cf-name" }, "Student name"),
+        h("input", { id: "cf-name", className: "rdr2-input", name: "name", value: form.name, onChange: handleChange, autoComplete: "name" }),
+        errors.name && h("p", { className: "rdr2-error" }, errors.name)),
+      h("div", { className: "rdr2-field" },
+        h("label", { className: "rdr2-label", htmlFor: "cf-id" }, "Student ID"),
+        h("input", { id: "cf-id", className: "rdr2-input", name: "studentId", type: "text", inputMode: "numeric", value: form.studentId, onChange: handleChange, placeholder: "8 digits" }),
+        h("p", { className: "rdr2-hint" }, "8 digits"),
+        errors.studentId && h("p", { className: "rdr2-error" }, errors.studentId)),
+      h("fieldset", { className: "rdr2-fieldset", "aria-describedby": errors.rating ? "cf-rating-error" : undefined },
+        h("legend", { className: "rdr2-legend" }, "Rating"),
+        RATINGS.map(function (n) {
+          return h("label", { key: n, className: "rdr2-choice" },
+            h("input", { type: "radio", name: "rating", value: n, checked: form.rating === String(n), onChange: handleChange }),
+            h("span", { className: "rdr2-stars", "aria-hidden": "true" }, "\u2b50".repeat(n)),
+            h("span", { className: "rdr2-sr" }, n + " stars"));
+        }),
+        errors.rating && h("p", { id: "cf-rating-error", className: "rdr2-error" }, errors.rating)),
+      h("fieldset", { className: "rdr2-fieldset" },
+        h("legend", { className: "rdr2-legend" }, "Topics covered well (optional)"),
+        TOPICS.map(function (topic) {
+          return h("label", { key: topic, className: "rdr2-choice" },
+            h("input", { type: "checkbox", name: "topics", value: topic, checked: form.topics.indexOf(topic) !== -1, onChange: handleChange }),
+            " " + topic);
+        })),
+      h("div", { className: "rdr2-field" },
+        h("label", { className: "rdr2-label", htmlFor: "cf-comments" }, "Comments"),
+        h("textarea", { id: "cf-comments", className: "rdr2-input", name: "comments", value: form.comments, onChange: handleChange, rows: 3, maxLength: MAX }),
+        h("p", { className: "rdr2-hint" }, form.comments.length + " / " + MAX)),
+      h("button", { type: "submit", className: "rdr2-btn", disabled: missing }, "Send feedback"),
+      missing && h("p", { className: "rdr2-hint" }, "Fill in your name, student ID and a rating to send.")
     );
   }
 
@@ -693,9 +611,8 @@
   mount("profile-editor", ProfileEditor);
   mount("multi-step", MultiStepRegistration);
   mount("accessible-form", AccessibleForm);
-  mount("common-mistakes", CommonMistakes);
+  mount("course-feedback", CourseFeedback);
   mount("bio-field", BioField);
   mount("contact-form", ContactForm);
   mount("skill-picker", SkillPicker);
-  mount("form-quiz", FormQuiz);
 })();
