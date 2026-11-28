@@ -10,7 +10,13 @@
   var h = React.createElement;
   var useState = React.useState;
 
-  var RATINGS = [5, 4, 3];
+  var RATINGS = [
+    { value: 5, label: "Excellent" },
+    { value: 4, label: "Good" },
+    { value: 3, label: "Okay" },
+    { value: 2, label: "Poor" },
+    { value: 1, label: "Very poor" }
+  ];
   var TOPICS = ["HTML", "CSS", "JavaScript", "Git", "React"];
   var MAX = 300;
   var EMPTY = { name: "", studentId: "", rating: "", topics: [], comments: "", anonymous: false };
@@ -93,11 +99,16 @@
 
       h("fieldset", { className: "spider-fieldset", "aria-describedby": errors.rating ? "cf-rating-error" : undefined },
         h("legend", { className: "spider-legend" }, "Rating"),
-        RATINGS.map(function (n) {
-          return h("label", { key: n, className: "spider-choice" },
-            h("input", { type: "radio", name: "rating", value: n, checked: form.rating === String(n), onChange: handleChange }),
+        RATINGS.map(function (r) {
+          var n = r.value;
+          return h("label", { key: n, className: "spider-choice spider-rating" },
+            h("input", {
+              type: "radio", name: "rating", value: n,
+              checked: form.rating === String(n), onChange: handleChange,
+              "aria-label": n + (n === 1 ? " star" : " stars") + " \u2014 " + r.label
+            }),
             h("span", { className: "spider-stars", "aria-hidden": "true" }, "\u2b50".repeat(n)),
-            h("span", { className: "spider-sr" }, n + " stars"));
+            h("span", { className: "spider-rating-label" }, r.label));
         }),
         errors.rating && h("p", { id: "cf-rating-error", className: "spider-error" }, errors.rating)),
 
