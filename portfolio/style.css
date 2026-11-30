@@ -729,3 +729,177 @@ footer span { font-size: 13px; color: var(--muted); }
 [data-theme="light"] .nav { background: var(--bg); }
 [data-theme="light"] .skill { background: var(--ink); }
 [data-theme="light"] .learning-item { background: var(--ink); }
+
+/* ============================== INTRO ("Name catch") ============================== */
+html.intro-active body > nav,
+html.intro-active body > main,
+html.intro-active .skip-link { visibility: hidden; }
+html.intro-active #lgO,
+html.intro-active #lgZ { visibility: hidden; }
+
+#intro-root {
+  position: fixed; inset: 0; z-index: 9999;
+  overflow: hidden;
+  font-family: "Space Grotesk", "Arial Narrow", Arial, sans-serif;
+}
+
+.intro-skip {
+  position: absolute; top: 14px; right: 14px; z-index: 5;
+  font-family: "Anton", Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  background: var(--yellow); color: var(--ink);
+  border: 3px solid var(--ink); padding: 6px 12px; cursor: pointer;
+  box-shadow: 3px 3px 0 var(--red);
+}
+
+.intro-cover {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+.intro-halftone {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(244,239,230,0.18) 1px, transparent 1.6px);
+  background-size: 8px 8px;
+}
+.intro-glow { position: absolute; pointer-events: none; border-radius: 50%; filter: blur(40px); }
+.intro-glow--red { bottom: -10%; left: -5%; width: 45vw; height: 45vw; background: rgba(217,20,27,0.35); }
+.intro-glow--blue { top: -10%; right: -5%; width: 45vw; height: 45vw; background: rgba(47,107,255,0.3); }
+
+.intro-actionlines {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 82% 18%, rgba(244,239,230,0.06) 0deg 1deg, transparent 1deg 8deg);
+  mask-image: radial-gradient(circle at 82% 18%, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at 82% 18%, black 0%, transparent 70%);
+}
+
+.intro-skyline {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  pointer-events: none;
+}
+
+.intro-center {
+  position: absolute; left: 50%; top: 42%;
+  transform: translate(-50%, -50%);
+  text-align: center; width: 92%;
+  z-index: 2;
+}
+.intro-name {
+  font-family: "Anton", Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: clamp(28px, 8vw, 92px);
+  line-height: 0.95; text-transform: uppercase; letter-spacing: 0.02em;
+  color: var(--text);
+  text-shadow: 4px 0 0 var(--blue), -3px 0 0 var(--red);
+  margin: 0 auto 12px;
+  position: relative;
+  white-space: nowrap;
+}
+.intro-letter {
+  display: inline-block;
+  position: relative;
+  will-change: transform, opacity;
+}
+.intro-space { width: 0.35em; }
+.intro-caption {
+  font-family: "Anton", Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ink);
+  background: var(--yellow); display: inline-block;
+  padding: 3px 10px; border: 3px solid var(--ink);
+  transform: rotate(-1.5deg);
+  box-shadow: 3px 3px 0 var(--red);
+  margin-bottom: 8px;
+}
+.intro-sub {
+  font-size: 14px; color: var(--muted); letter-spacing: 0.04em;
+}
+
+.intro-prompt-wrap {
+  position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
+  z-index: 3;
+}
+.intro-prompt {
+  font-family: "Anton", Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase;
+  background: var(--red); color: #fff;
+  border: 3px solid var(--ink); padding: 10px 18px; cursor: pointer;
+  box-shadow: 5px 5px 0 var(--yellow);
+  animation: intro-bounce 1.2s ease-in-out infinite;
+}
+@keyframes intro-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.intro-thwip {
+  position: absolute;
+  font-family: "Anton", Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: 34px; letter-spacing: 0.04em;
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--red), -2px -2px 0 var(--blue);
+  transform: rotate(8deg) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(.2,.9,.3,1.4), opacity 0.25s ease;
+  z-index: 4;
+}
+.intro-thwip--in { transform: rotate(8deg) scale(1); opacity: 1; }
+.intro-thwip--out { transform: rotate(8deg) scale(1.2); opacity: 0; }
+
+.intro-web {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  transform-origin: 0 0;
+  transition: opacity 0.2s ease;
+}
+.intro-web svg { width: 100%; height: 100%; display: block; }
+
+.intro-starburst {
+  position: absolute; width: 80px; height: 80px; pointer-events: none; z-index: 3;
+  opacity: 0; transform: scale(0);
+  transition: transform 0.3s cubic-bezier(.2,.9,.3,1.4), opacity 0.2s ease;
+}
+.intro-starburst::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--yellow);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  border: 3px solid var(--ink);
+}
+.intro-starburst--in { opacity: 1; transform: scale(1); }
+
+.intro-orbweb {
+  position: absolute; width: 180px; height: 180px; pointer-events: none; z-index: 2;
+  opacity: 0; transform: scale(0);
+  transition: transform 0.4s cubic-bezier(.2,.9,.3,1.3), opacity 0.25s ease;
+}
+.intro-orbweb--in { opacity: 1; transform: scale(1); }
+
+.intro-cover--static .intro-prompt-wrap { display: none; }
+.intro-cover--static .intro-enter {
+  position: absolute; bottom: 10%; left: 50%; transform: translateX(-50%);
+  font-family: "Anton", Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase;
+  background: var(--red); color: #fff;
+  border: 3px solid var(--ink); padding: 10px 18px; cursor: pointer;
+  box-shadow: 5px 5px 0 var(--yellow);
+}
+.intro-cover--static .intro-name { transform: none; }
+
+.intro-flash::after {
+  content: ""; position: absolute; inset: 0; background: var(--yellow);
+  opacity: 0.35; pointer-events: none; z-index: 6;
+  animation: intro-flash 0.15s ease-out forwards;
+}
+@keyframes intro-flash { from { opacity: 0.5; } to { opacity: 0; } }
+
+/* reduced motion: handled by JS adding .intro-reduced; static cover only */
+@media (prefers-reduced-motion: reduce) {
+  .intro-prompt { animation: none; }
+  #intro-root { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .intro-name { font-size: clamp(22px, 7vw, 40px); white-space: normal; }
+  .intro-sub { font-size: 12px; }
+  .intro-starburst { width: 60px; height: 60px; }
+  .intro-orbweb { width: 140px; height: 140px; }
+}

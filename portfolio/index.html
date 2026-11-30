@@ -27,13 +27,23 @@
 
   <link rel="preload" as="style" href="style.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="style.css"></noscript>
+  <script>
+    (function () {
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        var type = nav ? nav.type : "navigate";
+        var show = (type === "navigate" || type === "reload") && !location.hash;
+        if (show) document.documentElement.classList.add("intro-active");
+      } catch (e) { /* navigation API unavailable: no intro */ }
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <nav class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="#home">OZ<span>.</span></a>
+      <a class="brand" href="#home"><span id="lgO">O</span><span id="lgZ">Z</span><span>.</span></a>
 
       <div class="nav-links" id="nav-links">
         <a href="#about">ABOUT</a>
@@ -521,5 +531,6 @@
   <script defer src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
   <script defer src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
   <script defer src="app.js"></script>
+  <script defer src="intro.js"></script>
 </body>
 </html>
