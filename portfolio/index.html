@@ -9,8 +9,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap"></noscript>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="assets/profile.webp" fetchpriority="high">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=optional"></noscript>
 
   <script>
     (function () {
@@ -23,7 +25,8 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="style" href="style.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="style.css"></noscript>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -48,6 +51,12 @@
   </nav>
 
   <main id="main">
+    <div class="web-thread" id="web-thread" aria-hidden="true">
+      <svg viewBox="0 0 28 1000" preserveAspectRatio="none">
+        <line class="thread-base" x1="14" y1="0" x2="14" y2="1000" />
+        <line class="thread-draw" id="thread-draw" x1="14" y1="0" x2="14" y2="1000" />
+      </svg>
+    </div>
     <section class="hero" id="home">
       <div class="wrap hero-grid">
         <div class="hero-info">
@@ -72,10 +81,15 @@
 
         <div class="portrait-shell">
           <div class="portrait-frame">
-            <img src="assets/profile.jpg" alt="Portrait of Olimjonov Ziyodulloh" width="800" height="1000">
+            <picture>
+              <source srcset="assets/profile.webp" type="image/webp">
+              <img src="assets/profile.jpg" alt="Portrait of Olimjonov Ziyodulloh" width="800" height="600" fetchpriority="high" decoding="async">
+            </picture>
           </div>
           <div class="portrait-note">WEEK 01 → WEEK 12.2</div>
           <div class="portrait-index">PORTFOLIO / 2026</div>
+          <div class="speech-bubble" aria-hidden="true">Currently: React effects &amp; useEffect</div>
+          <div class="thwip" aria-hidden="true">Thwip!</div>
         </div>
       </div>
     </section>
@@ -423,6 +437,90 @@
       } else {
         document.querySelectorAll(".reveal").forEach(function (element) {
           element.classList.add("visible");
+        });
+      }
+    })();
+
+    /* ---- comic web thread: draw on scroll + section highlight ---- */
+    (function () {
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var thread = document.getElementById("web-thread");
+      var draw = document.getElementById("thread-draw");
+      var main = document.getElementById("main");
+      if (!thread || !draw || !main) return;
+
+      function layoutThread() {
+        requestAnimationFrame(function () {
+          var offsets = [];
+          document.querySelectorAll("section.content-section").forEach(function (sec) {
+            offsets.push(sec.offsetTop);
+          });
+          var svg = thread.querySelector("svg");
+          svg.setAttribute("viewBox", "0 0 28 1000");
+          draw.setAttribute("y2", "1000");
+          var base = thread.querySelector(".thread-base");
+          base.setAttribute("y2", "1000");
+          var total = document.documentElement.scrollHeight;
+          draw.style.strokeDasharray = total;
+          draw.style.strokeDashoffset = total;
+          thread.querySelectorAll(".web-node").forEach(function (n) { n.remove(); });
+          offsets.forEach(function (top) {
+            var node = document.createElement("span");
+            node.className = "web-node";
+            node.innerHTML = '<svg viewBox="0 0 18 18"><g fill="none" stroke="#d9141b" stroke-width="1.6"><circle cx="9" cy="9" r="7"/><path d="M9 2 L9 16 M2 9 L16 9 M4 4 L14 14 M14 4 L4 14"/></g></svg>';
+            node.style.top = top + "px";
+            thread.appendChild(node);
+          });
+        });
+      }
+
+      var ticking = false;
+      function updateThread() {
+        if (reduced || ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var scrollY = window.scrollY || window.pageYOffset;
+          var mainTop = main.getBoundingClientRect().top + scrollY;
+          var mainH = document.documentElement.scrollHeight;
+          var vh = window.innerHeight;
+          var progress = (scrollY + vh * 0.4 - mainTop) / mainH;
+          progress = Math.max(0, Math.min(1, progress));
+          draw.style.strokeDashoffset = mainH * (1 - progress);
+
+          var current = null;
+          document.querySelectorAll("section.content-section").forEach(function (sec) {
+            var r = sec.getBoundingClientRect();
+            if (r.top <= vh * 0.35) current = sec.id;
+          });
+          document.querySelectorAll(".nav-links a").forEach(function (a) {
+            var href = a.getAttribute("href") || "";
+            a.classList.toggle("active-section", href === "#" + current);
+          });
+        });
+      }
+
+      layoutThread();
+      updateThread();
+      window.addEventListener("resize", function () { layoutThread(); updateThread(); });
+      window.addEventListener("scroll", updateThread, { passive: true });
+
+      /* cursor trail (desktop, non-touch) */
+      var canHover = window.matchMedia("(hover: hover)").matches;
+      if (!reduced && canHover) {
+        var last = 0;
+        document.addEventListener("mousemove", function (e) {
+          var now = Date.now();
+          if (now - last < 40) return;
+          last = now;
+          var t = document.createElement("span");
+          t.className = "web-trail";
+          t.innerHTML = '<svg viewBox="0 0 14 14"><path d="M7 1 L7 13 M1 7 L13 7" stroke="#d9141b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+          t.style.left = e.clientX + "px";
+          t.style.top = e.clientY + "px";
+          document.body.appendChild(t);
+          setTimeout(function () { t.style.transition = "opacity 400ms ease, transform 400ms ease"; t.style.opacity = "0"; t.style.transform = "translate(-50%,-50%) scale(0.4)"; }, 10);
+          setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 420);
         });
       }
     })();
