@@ -18,7 +18,6 @@
   var useParams = RR.useParams;
   var useNavigate = RR.useNavigate;
   var useLocation = RR.useLocation;
-  var useSearchParams = RR.useSearchParams;
   var useNavigationType = RR.useNavigationType;
 
   function mount(name, Component) {
@@ -298,151 +297,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Extra demo — useSearchParams                                        */
-  /* ------------------------------------------------------------------ */
-  var RESOURCES = [
-    { id: "r1", name: "Flexbox cheat sheet", kind: "CSS", price: 0 },
-    { id: "r2", name: "Router deep links", kind: "React", price: 6 },
-    { id: "r3", name: "useEffect cleanup lab", kind: "React", price: 9 },
-    { id: "r4", name: "Grid in three layouts", kind: "CSS", price: 4 },
-    { id: "r5", name: "Fetch and abort", kind: "API", price: 7 }
-  ];
-
-  function SearchParamsDemo() {
-    function App() {
-      var paramsState = useSearchParams();
-      var params = paramsState[0];
-      var setParams = paramsState[1];
-      var q = params.get("q") || "";
-      var sort = params.get("sort") || "name";
-
-      var shown = RESOURCES.filter(function (r) {
-        return r.name.toLowerCase().indexOf(q.toLowerCase()) !== -1;
-      }).sort(function (a, b) {
-        if (sort === "price") return a.price - b.price;
-        return a.name < b.name ? -1 : 1;
-      });
-
-      function update(nextQ, nextSort) {
-        setParams({ q: nextQ, sort: nextSort });
-      }
-
-      return h(
-        "div",
-        { className: "demo-inner" },
-        h(PathBar),
-        h(
-          "div",
-          { className: "demo-row" },
-          h("label", { className: "visually-hidden", htmlFor: "sp-q" }, "Search resources"),
-          h("input", {
-            id: "sp-q",
-            className: "field-input",
-            value: q,
-            placeholder: "Search resources\u2026",
-            onChange: function (e) { update(e.target.value, sort); }
-          }),
-          h("button", { type: "button", className: "btn", onClick: function () { update(q, "name"); } }, "Sort A\u2013Z"),
-          h("button", { type: "button", className: "btn", onClick: function () { update(q, "price"); } }, "Sort by price")
-        ),
-        h(
-          "ul",
-          { className: "demo-list" },
-          shown.map(function (r) {
-            return h(
-              "li",
-              { key: r.id },
-              h("span", null, r.name),
-              h("span", { className: "demo-meta" }, r.kind + " \u00b7 " + (r.price === 0 ? "free" : "$" + r.price))
-            );
-          })
-        ),
-        shown.length === 0 && h("p", { className: "demo-note" }, "Nothing matched \u201c" + q + "\u201d."),
-        h("p", { className: "demo-note" }, "The filter lives in the URL, so it survives a refresh and can be shared.")
-      );
-    }
-    return h(MemoryRouter, { initialEntries: ["/resources"] }, h(App));
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Extra demo — protected routes                                       */
-  /* ------------------------------------------------------------------ */
-  function ProtectedDemo() {
-    var authState = useState(false);
-    var signedIn = authState[0];
-    var setSignedIn = authState[1];
-
-    function Login() {
-      var navigate = useNavigate();
-      return h(
-        "div",
-        { className: "demo-page" },
-        h("h4", null, "Login"),
-        h("p", null, "This demo keeps the session in state. A real app checks a token or a session cookie on the server."),
-        h(
-          "button",
-          {
-            type: "button",
-            className: "btn btn-primary",
-            onClick: function () {
-              setSignedIn(true);
-              navigate("/dashboard", { replace: true });
-            }
-          },
-          "Sign in"
-        )
-      );
-    }
-
-    function Guard() {
-      return signedIn ? h(Outlet) : h(Navigate, { to: "/login", replace: true });
-    }
-
-    function App() {
-      return h(
-        "div",
-        { className: "demo-inner" },
-        h(MiniNav, {
-          items: [
-            { to: "/login", label: "Login" },
-            { to: "/dashboard", label: "Dashboard" },
-            { to: "/settings", label: "Settings" }
-          ]
-        }),
-        h(PathBar),
-        h(
-          "div",
-          { className: "demo-row" },
-          h(
-            "label",
-            { className: "demo-check" },
-            h("input", {
-              type: "checkbox",
-              checked: signedIn,
-              onChange: function (e) { setSignedIn(e.target.checked); }
-            }),
-            " Signed in"
-          ),
-          signedIn && h("button", { type: "button", className: "btn-text", onClick: function () { setSignedIn(false); } }, "Sign out")
-        ),
-        h(
-          Routes,
-          null,
-          h(Route, { path: "/login", element: h(Login) }),
-          h(
-            Route,
-            { element: h(Guard) },
-            h(Route, { path: "/dashboard", element: h(DemoPage, { title: "Dashboard", text: "Protected: visible only because signedIn is true." }) }),
-            h(Route, { path: "/settings", element: h(DemoPage, { title: "Settings", text: "Same guard, second private page." }) })
-          ),
-          h(Route, { path: "*", element: h(Navigate, { to: "/login", replace: true }) })
-        )
-      );
-    }
-    return h(MemoryRouter, { initialEntries: ["/dashboard"] }, h(App));
-  }
-
-  /* ------------------------------------------------------------------ */
   /* Practice challenge — the Course Catalog app                         */
   /* ------------------------------------------------------------------ */
   function CatalogDemo() {
@@ -456,7 +310,5 @@
   mount("ex2-params", TwoParamsDemo);
   mount("ex3-replace", ReplaceAfterSubmitDemo);
   mount("ex4-outlet", OutletDemo);
-  mount("d6-search-params", SearchParamsDemo);
-  mount("d7-protected", ProtectedDemo);
   mount("challenge", CatalogDemo);
 })();
