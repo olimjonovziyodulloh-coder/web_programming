@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0e0d0f">
-  <meta name="description" content="Week 13.2: React Router and navigation — BrowserRouter, Routes, Link and NavLink, useParams, useNavigate, nested routes with Outlet, useSearchParams and protected routes, plus a portfolio rebuilt as a single-page app.">
+  <meta name="description" content="Week 13.2: React Router and navigation — Routes, Link and NavLink, useParams, useNavigate, nested routes with Outlet, useSearchParams and protected routes, plus a portfolio and a course catalog rebuilt as single-page apps.">
   <title>Week 13.2: React Router &amp; Navigation</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap"></noscript>
+
+  <!-- Styles for the embedded Course Catalog app (scoped to .cc-app) -->
+  <link rel="stylesheet" href="course-catalog/catalog.css">
 
   <style>
     :root{
@@ -53,9 +56,9 @@
     .section-heading p{color:var(--muted);font-size:13px}
     .section-heading-spaced{margin-top:44px}
     .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px 16px;margin-bottom:20px;color:#c7c0b8;font-size:0.94rem}
-    code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.88em}
-    .exercise-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:stretch}
-    .exercise-card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson);padding:18px 20px 18px}
+    code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.88em;overflow-wrap:anywhere}
+    .exercise-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:16px;align-items:stretch}
+    .exercise-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson);padding:18px 20px 18px}
     .exercise-card:nth-child(even){border-left-color:var(--blue)}
     .exercise-card::after{content:"";position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-right:2px solid var(--gold-soft);border-bottom:2px solid var(--gold-soft);pointer-events:none;transition:border-color 0.2s}
     .exercise-card:nth-child(even)::after{border-color:var(--blue)}
@@ -85,6 +88,14 @@
     .code-disclosure{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line)}
     .code-disclosure summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
     .code-disclosure summary:hover{color:var(--gold-light)}
+    .answer{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line)}
+    .answer summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
+    .answer summary:hover{color:var(--gold-light)}
+    .answer[open] summary{margin-bottom:10px}
+    .answer p{color:#a8a29b;font-size:0.87rem;margin-bottom:8px;overflow-wrap:anywhere}
+    .answer p:last-child{margin-bottom:0}
+    .answer pre{margin-top:8px}
+    .demo-badge{padding:3px 10px;background:#241c1e;border:1px solid var(--line);border-left:2px solid var(--gold-soft);color:#d8d2ca;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.06em;white-space:nowrap}
     pre{margin:10px 0 0;padding:14px 16px;background:#09080a;border:1px solid var(--line);color:#ddd6cc;border-radius:4px;overflow-x:auto;font:0.76rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
     pre code{background:none;color:inherit;padding:0;font-size:inherit}
     .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -99,7 +110,8 @@
     .exercise-card--wide{grid-column:1/-1}
 
     /* router demo chrome */
-    .demo-inner{display:grid;gap:10px}
+    .demo-inner{display:grid;gap:10px;min-width:0}
+    .demo-inner>*,.demo-page>*{min-width:0}
     .demo-shell{display:grid;gap:8px}
     .demo-slot{display:grid;gap:8px}
     .demo-nav{display:flex;flex-wrap:wrap;gap:5px}
@@ -108,10 +120,10 @@
     .demo-nav a.is-active{background:rgba(184,146,79,0.14);border-color:var(--gold-soft);color:var(--gold-light)}
     .path-bar{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 10px;background:#09080a;border:1px solid var(--line);border-radius:3px;font:0.72rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8d9ba3}
     .path-bar b{color:#9fc3cf;font-weight:600;overflow-wrap:anywhere}
-    .demo-page{display:grid;gap:8px;padding:12px;background:#1a1618;border:1px solid #2a2426;border-left:2px solid var(--blue)}
-    .demo-page h4{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:16px;color:#f0e6d6;line-height:1.25}
-    .demo-page p{font-size:13.5px;color:#b5afa8}
-    .demo-note{font-size:12.5px;color:#a8a29b}
+    .demo-page{display:grid;gap:8px;min-width:0;padding:12px;background:#1a1618;border:1px solid #2a2426;border-left:2px solid var(--blue)}
+    .demo-page h4{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:16px;color:#f0e6d6;line-height:1.25;overflow-wrap:anywhere}
+    .demo-page p{font-size:13.5px;color:#b5afa8;overflow-wrap:anywhere}
+    .demo-note{font-size:12.5px;color:#a8a29b;overflow-wrap:anywhere}
     .demo-code{padding:8px 10px;background:#09080a;border:1px solid var(--line);font:0.74rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fc3cf;overflow-x:auto}
     .demo-banner{padding:6px 10px;background:rgba(184,146,79,0.10);border:1px dashed var(--gold-soft);color:#d9b877;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:0.06em;text-transform:uppercase}
     .demo-banner--foot{background:rgba(44,74,134,0.14);border-color:var(--blue);color:#a8bde0}
@@ -148,7 +160,7 @@
       .header-top{margin-bottom:28px;flex-direction:column;align-items:flex-start;gap:4px}
       .web{width:200px;height:200px} .reactor{width:280px;height:280px;right:-90px;opacity:0.16}
       main{padding:28px 14px 40px} .section-heading{flex-direction:column;align-items:flex-start;gap:2px}
-      .exercise-grid{grid-template-columns:1fr}
+      .exercise-grid{grid-template-columns:minmax(0,1fr)}
       .exercise-card{padding:16px 14px}
       pre{font-size:0.72rem;padding:12px}
       .takeaway-grid{grid-template-columns:1fr}
@@ -263,36 +275,62 @@
 
     <!-- ============ Practice challenge 30% ============ -->
     <div class="section-heading section-heading-spaced">
-      <h2>Practice Challenge — Four-page SPA</h2>
-      <p>30% · the challenge from the lecture</p>
+      <h2>Practice Challenge — Course Catalog</h2>
+      <p>30% · VideoLecture, page 13</p>
     </div>
 
     <p class="note">
-      A four-page app with a shared layout: Home with three stat callouts, About, a filterable
-      list, a detail page that reads <code>:id</code>, a real Back button and a 404. The app below
-      runs in a memory router, so its URL bar is simulated inside the card.
+      The challenge is a small catalog app with five routes: a welcome page, a list of five
+      courses, a detail page for each course, an about page, and a catch-all 404. The bonus is a
+      navbar that highlights the active link — which is exactly why every page shares one layout.
+      The demo below runs in a memory router; the live version is a standalone hash-routed app.
     </p>
 
     <div class="exercise-grid">
       <article class="exercise-card exercise-card--wide" id="challenge">
-        <header class="exercise-head"><span class="exercise-tag">CH</span><h3>Study Sprint — four pages, one layout</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">CH</span><h3>Course Catalog — five courses, five routes</h3></header>
         <p class="exercise-desc">
-          Home / About / Sessions / Sessions/:id / 404. NavLink marks the current page, the list
-          filters by topic with state, and the detail page uses <code>useParams</code> plus
-          <code>useNavigate(-1)</code>.
+          The list is built from one <code>courses</code> array. Each row links to
+          <code>/courses/:id</code>, the detail page reads the parameter with
+          <code>useParams</code>, and the navbar uses <code>NavLink</code> for the active highlight.
         </p>
-        <div class="demo" data-demo="challenge">
-          <noscript><p class="demo-fallback">This interactive demo needs JavaScript. The code is below.</p></noscript>
+
+        <ul class="check-list">
+          <li><code>/</code> — welcome message plus links to Courses and About</li>
+          <li><code>/courses</code> — five courses: title, instructor, link to the detail page</li>
+          <li><code>/courses/:id</code> — full information for one course, plus a real Back button</li>
+          <li><code>/about</code> — a short page about the app</li>
+          <li><code>*</code> — 404 page with a link back home</li>
+          <li><strong>Bonus:</strong> navbar that highlights the active link</li>
+        </ul>
+
+        <div class="btn-row" style="margin:14px 0 2px">
+          <a class="btn btn-primary" href="course-catalog/index.html">Open live app &rarr;</a>
+          <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/tree/main/week13.2/course-catalog">Source</a>
         </div>
+
+        <div class="demo" data-demo="challenge">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript. The live app is linked above.</p></noscript>
+        </div>
+
         <details class="code-disclosure">
-          <summary>View React code</summary>
-          <pre><code>&lt;Route path="/" element={&lt;SprintLayout /&gt;}&gt;
-  &lt;Route index element={&lt;Home /&gt;} /&gt;
-  &lt;Route path="about" element={&lt;About /&gt;} /&gt;
-  &lt;Route path="sessions" element={&lt;Sessions /&gt;} /&gt;
-  &lt;Route path="sessions/:id" element={&lt;SessionDetail /&gt;} /&gt;
-  &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
-&lt;/Route&gt;</code></pre>
+          <summary>View the data and the route table</summary>
+          <pre><code>const courses = [
+  { id: 1, title: "Web Programming",  instructor: "Dr. Toshpulatov", credits: 3 },
+  { id: 2, title: "Database Systems", instructor: "Dr. Kim",         credits: 3 },
+  { id: 3, title: "Mobile App Dev",   instructor: "Dr. Lee",         credits: 2 },
+  // …two more, so the list has five rows
+];
+
+&lt;Routes&gt;
+  &lt;Route path="/" element={&lt;Layout /&gt;}&gt;
+    &lt;Route index element={&lt;Home /&gt;} /&gt;
+    &lt;Route path="courses" element={&lt;Courses /&gt;} /&gt;
+    &lt;Route path="courses/:id" element={&lt;CourseDetail /&gt;} /&gt;
+    &lt;Route path="about" element={&lt;About /&gt;} /&gt;
+    &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+  &lt;/Route&gt;
+&lt;/Routes&gt;</code></pre>
         </details>
       </article>
     </div>
@@ -300,121 +338,141 @@
     <!-- ============ Exercises 1-4 ============ -->
     <div class="section-heading section-heading-spaced">
       <h2>Practice Exercises 1–4</h2>
-      <p>20% · setup, links, params, navigate</p>
+      <p>20% · StudyGuide, end of chapter</p>
     </div>
 
     <p class="note">
-      Four exercises from the lecture: declare routes with a 404 catch-all, tell
-      <code>Link</code> from <code>NavLink</code>, read a URL parameter, and move between pages
-      from code with <code>useNavigate</code>.
+      Four short exercises from the study guide: links, two URL parameters, a replace navigation
+      after a submit, and the <code>Outlet</code> placeholder. Each card has the question, a live
+      demo where one makes sense, and a <em>Show answer</em> disclosure with the code.
     </p>
 
     <div class="exercise-grid">
       <article class="exercise-card" id="ex-1">
-        <header class="exercise-head"><span class="exercise-tag">E1</span><h3>Routes and the 404 catch-all</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E1</span><h3>Link vs &lt;a href&gt;</h3></header>
         <p class="exercise-desc">
-          Three real routes plus <code>path="*"</code>. Click “Unknown link” and the catch-all
-          renders instead of an empty screen.
+          <strong>Question:</strong> what does <code>&lt;Link to="/profile"&gt;</code> do
+          differently from <code>&lt;a href="/profile"&gt;</code> in a React SPA?
         </p>
-        <div class="demo" data-demo="e1-setup">
+        <div class="demo" data-demo="ex1-link">
           <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
         </div>
-        <details class="code-disclosure">
-          <summary>View React code</summary>
-          <pre><code>&lt;Routes&gt;
-  &lt;Route path="/" element={&lt;Home /&gt;} /&gt;
-  &lt;Route path="/schedule" element={&lt;Schedule /&gt;} /&gt;
-  &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
-&lt;/Routes&gt;</code></pre>
+        <p class="demo-note">Add a few clicks, then switch pages and come back to Profile.</p>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p>
+            <code>Link</code> hands the click to React Router: it updates the URL with the history
+            API and re-renders only the matching route. There is no document request, so React
+            state, scroll position and the rest of the tree survive.
+          </p>
+          <p>
+            <code>&lt;a href&gt;</code> asks the browser for a brand-new document: the whole HTML
+            file is fetched and parsed again and every piece of React state is thrown away. That is
+            the white flash you see in the demo — the click counter and the start time reset.
+          </p>
+          <pre><code>&lt;Link to="/profile"&gt;Profile&lt;/Link&gt;   {/* client-side, state kept */}
+&lt;a href="/profile"&gt;Profile&lt;/a&gt;     {/* full reload, state lost */}</code></pre>
         </details>
       </article>
 
       <article class="exercise-card" id="ex-2">
-        <header class="exercise-head"><span class="exercise-tag">E2</span><h3>Link vs NavLink</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E2</span><h3>Two params in one path</h3></header>
         <p class="exercise-desc">
-          The top row uses <code>Link</code> and never highlights; the bottom row uses
-          <code>NavLink</code> and marks the page you are on. The mount time never changes,
-          which is how you know nothing reloaded.
+          <strong>Question:</strong> for the route
+          <code>/products/:productId/reviews/:reviewId</code>, write the
+          <code>useParams</code> call that reads both values.
         </p>
-        <div class="demo" data-demo="e2-link-navlink">
+        <div class="demo" data-demo="ex2-params">
           <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
         </div>
-        <details class="code-disclosure">
-          <summary>View React code</summary>
-          <pre><code>&lt;NavLink
-  to="/notes"
-  className={({ isActive }) =&gt; (isActive ? "nav-link active" : "nav-link")}
-&gt;
-  Notes
-&lt;/NavLink&gt;</code></pre>
+        <p class="demo-note">Switch between the two review URLs and watch both numbers change.</p>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p>
+            Destructure both keys from the object <code>useParams()</code> returns. The keys come
+            from the two <code>:name</code> segments in the route path.
+          </p>
+          <pre><code>const { productId, reviewId } = useParams();
+
+// /products/42/reviews/7
+// → { productId: "42", reviewId: "7" }</code></pre>
+          <p>
+            Both values are strings. Use <code>Number(productId)</code> before doing arithmetic —
+            otherwise <code>productId + 1</code> gives <code>"421"</code>, not <code>43</code>.
+          </p>
         </details>
       </article>
 
       <article class="exercise-card" id="ex-3">
-        <header class="exercise-head"><span class="exercise-tag">E3</span><h3>useParams</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E3</span><h3>Replace after a submit</h3></header>
         <p class="exercise-desc">
-          One component, three URLs. The card prints the exact object
-          <code>useParams()</code> returns, so you can see the value is always a string.
+          <strong>Question:</strong> after a successful submit you want to send the user to
+          <code>/success</code> and stop them returning to the form with the browser Back button.
+          What call do you make?
         </p>
-        <div class="demo" data-demo="e3-params">
+        <div class="demo" data-demo="ex3-replace">
           <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
         </div>
-        <details class="code-disclosure">
-          <summary>View React code</summary>
-          <pre><code>const { id } = useParams();
-const item = items.find((x) =&gt; x.id === id);
-// /items/atlas  →  { id: "atlas" }</code></pre>
+        <p class="demo-note">Submit the form, then press Back — you land on the cart, not the form.</p>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p>
+            Call <code>navigate</code> with the <code>replace</code> option. A normal push adds a
+            new history entry, so Back returns to the form you just submitted; replace swaps the
+            current entry instead, so the form is skipped.
+          </p>
+          <pre><code>const navigate = useNavigate();
+
+// after the submit succeeds
+navigate("/success", { replace: true });</code></pre>
+          <p>
+            The demo starts with <code>["/cart", "/checkout"]</code> in memory, so pressing Back on
+            the confirmation lands on <code>/cart</code> and proves the checkout entry was replaced.
+          </p>
         </details>
       </article>
 
       <article class="exercise-card" id="ex-4">
-        <header class="exercise-head"><span class="exercise-tag">E4</span><h3>useNavigate: push, replace, back</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E4</span><h3>What &lt;Outlet /&gt; is for</h3></header>
         <p class="exercise-desc">
-          Three ways to move from code. Watch the “navigation:” label change between PUSH,
-          REPLACE and POP.
+          <strong>Question:</strong> what is the purpose of <code>&lt;Outlet /&gt;</code>, and
+          where does it go?
         </p>
-        <div class="demo" data-demo="e4-navigate">
+        <div class="demo" data-demo="ex4-outlet">
           <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
         </div>
-        <details class="code-disclosure">
-          <summary>View React code</summary>
-          <pre><code>navigate("/dashboard");                  // push
-navigate("/dashboard", { replace: true }); // swap the entry
-navigate(-1);                            // browser Back</code></pre>
-        </details>
-      </article>
-    </div>
-
-    <!-- ============ Lecture demos 05-07 ============ -->
-    <div class="section-heading section-heading-spaced">
-      <h2>Lecture Demos 05–07</h2>
-      <p>Nested layouts, query strings, guards</p>
-    </div>
-
-    <div class="exercise-grid">
-      <article class="exercise-card" id="demo-5">
-        <header class="exercise-head"><span class="exercise-tag">05</span><h3>Nested routes and Outlet</h3></header>
-        <p class="exercise-desc">
-          The header and footer sit outside the <code>Outlet</code>, so they survive every child
-          route. Only the slot in the middle is replaced.
-        </p>
-        <div class="demo" data-demo="d5-nested">
-          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
-        </div>
-        <details class="code-disclosure">
-          <summary>View React code</summary>
+        <p class="demo-note">The two banners never move — only the block between them changes.</p>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p>
+            <code>&lt;Outlet /&gt;</code> is a placeholder inside a parent (layout) component. It
+            tells React Router <em>where</em> to render the element of the matched child route.
+          </p>
+          <p>
+            Put it inside the layout, between the parts that should stay — typically after the
+            navbar and before the footer. When a child route matches, its component appears in
+            place of the Outlet; the navbar and footer are not re-created.
+          </p>
           <pre><code>function Layout() {
   return (
-    &lt;div&gt;
-      &lt;Navigation /&gt;
-      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+    &lt;&gt;
+      &lt;Navbar /&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;   {/* child route renders here */}
       &lt;Footer /&gt;
-    &lt;/div&gt;
+    &lt;/&gt;
   );
 }</code></pre>
         </details>
       </article>
+    </div>
 
+    <!-- ============ Two more router tools ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Two more router tools</h2>
+      <p>Lecture demos 06–07 · query strings and guards</p>
+    </div>
+
+    <div class="exercise-grid">
       <article class="exercise-card" id="demo-6">
         <header class="exercise-head"><span class="exercise-tag">06</span><h3>useSearchParams</h3></header>
         <p class="exercise-desc">
@@ -518,6 +576,7 @@ setParams({ q: value, sort: "price" });
 
     <nav class="page-nav" aria-label="Related pages">
       <a class="btn" href="portfolio/index.html">Portfolio SPA</a>
+      <a class="btn" href="course-catalog/index.html">Course Catalog</a>
       <a class="btn" href="../week13/task1.html">Week 13 — forms</a>
       <a class="btn" href="../index.html">Course archive</a>
     </nav>
@@ -532,6 +591,7 @@ setParams({ q: value, sort: "price" });
   <script defer src="https://cdn.jsdelivr.net/npm/@remix-run/router@1.23.0/dist/router.umd.min.js" crossorigin></script>
   <script defer src="https://cdn.jsdelivr.net/npm/react-router@6.30.1/dist/umd/react-router.production.min.js" crossorigin></script>
   <script defer src="https://cdn.jsdelivr.net/npm/react-router-dom@6.30.1/dist/umd/react-router-dom.production.min.js" crossorigin></script>
-  <script defer src="app.js?v=1"></script>
+  <script defer src="course-catalog/catalog.js"></script>
+  <script defer src="app.js?v=2"></script>
 </body>
 </html>

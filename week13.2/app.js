@@ -5,7 +5,6 @@
 
   var h = React.createElement;
   var useState = React.useState;
-  var useEffect = React.useEffect;
   var useRef = React.useRef;
 
   var RR = window.ReactRouterDOM;
@@ -29,7 +28,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Small shared pieces for the demos                                   */
+  /* Shared demo pieces                                                  */
   /* ------------------------------------------------------------------ */
   function PathBar() {
     var loc = useLocation();
@@ -74,19 +73,34 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* E1 — Routes, Route and the catch-all                                */
+  /* Exercise 1 — Link vs <a href>                                       */
   /* ------------------------------------------------------------------ */
-  function SetupDemo() {
+  function LinkVsAnchorDemo() {
     function App() {
+      var countState = useState(0);
+      var count = countState[0];
+      var setCount = countState[1];
+      var started = useRef(new Date().toLocaleTimeString());
+
       return h(
         "div",
         { className: "demo-inner" },
+        h(
+          "div",
+          { className: "demo-row" },
+          h("span", { className: "demo-badge" }, "clicks: " + count),
+          h("span", { className: "demo-badge" }, "session started " + started.current),
+          h(
+            "button",
+            { type: "button", className: "btn", onClick: function () { setCount(function (c) { return c + 1; }); } },
+            "Add a click"
+          )
+        ),
+        h("p", { className: "demo-note" }, "Add a few clicks, then change page with the links below."),
         h(MiniNav, {
           items: [
-            { to: "/", label: "Home", end: true },
-            { to: "/schedule", label: "Schedule" },
-            { to: "/grades", label: "Grades" },
-            { to: "/no-such-page", label: "Unknown link" }
+            { to: "/", label: "Profile", end: true },
+            { to: "/settings", label: "Settings" }
           ]
         }),
         h(PathBar),
@@ -95,21 +109,16 @@
           null,
           h(Route, {
             path: "/",
-            element: h(DemoPage, { title: "Home", text: "path=\"/\" — the index route of this demo." })
-          }),
-          h(Route, {
-            path: "/schedule",
-            element: h(DemoPage, { title: "Schedule", text: "path=\"/schedule\" — matched exactly." })
-          }),
-          h(Route, {
-            path: "/grades",
-            element: h(DemoPage, { title: "Grades", text: "path=\"/grades\" — matched exactly." })
-          }),
-          h(Route, {
-            path: "*",
             element: h(DemoPage, {
-              title: "404 — nothing matched",
-              text: "path=\"*\" is the lowest-ranked route, so it only renders when no other path fits."
+              title: "Profile",
+              text: "Still " + count + " clicks and the same start time. Link kept the React state; a plain <a href> would have fetched a new document and reset both."
+            })
+          }),
+          h(Route, {
+            path: "/settings",
+            element: h(DemoPage, {
+              title: "Settings",
+              text: "Still " + count + " clicks. Nothing was reloaded, so nothing was lost."
             })
           })
         )
@@ -119,88 +128,25 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* E2 — Link vs NavLink                                                */
+  /* Exercise 2 — two params in one path                                 */
   /* ------------------------------------------------------------------ */
-  function LinkVsNavLinkDemo() {
-    var items = [
-      { to: "/", label: "Overview", end: true },
-      { to: "/notes", label: "Notes" },
-      { to: "/tasks", label: "Tasks" }
-    ];
-
-    function App() {
-      var mounted = useRef(new Date().toLocaleTimeString());
-      return h(
-        "div",
-        { className: "demo-inner" },
-        h("p", { className: "demo-note" }, "Component mounted at " + mounted.current + " — it stays the same after every click."),
-        h("p", { className: "demo-note" }, h("strong", null, "Link"), " navigates but never marks the current page:"),
-        h(
-          "nav",
-          { className: "demo-nav", "aria-label": "Plain links" },
-          items.map(function (i) {
-            return h(Link, { key: i.to, to: i.to }, i.label);
-          })
-        ),
-        h("p", { className: "demo-note" }, h("strong", null, "NavLink"), " navigates and adds the active style:"),
-        h(MiniNav, { items: items, label: "NavLink navigation" }),
-        h(PathBar),
-        h(
-          Routes,
-          null,
-          h(Route, { path: "/", element: h(DemoPage, { title: "Overview", text: "Both rows can reach this page; only the NavLink row highlights it." }) }),
-          h(Route, { path: "/notes", element: h(DemoPage, { title: "Notes", text: "NavLink gives its className callback isActive = true here." }) }),
-          h(Route, { path: "/tasks", element: h(DemoPage, { title: "Tasks", text: "A plain <a href> would reload the document and reset the mount time above." }) })
-        )
-      );
-    }
-    return h(MemoryRouter, { initialEntries: ["/"] }, h(App));
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* E3 — useParams                                                      */
-  /* ------------------------------------------------------------------ */
-  var DEMO_ITEMS = [
-    { id: "atlas", title: "Atlas", tech: "React", note: "A map of campus study rooms." },
-    { id: "birch", title: "Birch", tech: "CSS", note: "A layout playground with twelve grids." },
-    { id: "cedar", title: "Cedar", tech: "React + API", note: "A reading list that remembers your filters." }
-  ];
-
-  function UseParamsDemo() {
-    function List() {
-      return h(
-        "div",
-        { className: "demo-page" },
-        h("h4", null, "Pick an item"),
-        h(
-          "div",
-          { className: "mini-grid" },
-          DEMO_ITEMS.map(function (item) {
-            return h(
-              "div",
-              { className: "mini-card", key: item.id },
-              h("strong", null, h(Link, { to: "/items/" + item.id }, item.title)),
-              h("span", null, item.tech)
-            );
-          })
-        ),
-        h("p", { className: "demo-note" }, "Every card points to /items/:id — one component renders all three.")
-      );
-    }
-
-    function Detail() {
+  function TwoParamsDemo() {
+    function Review() {
       var params = useParams();
-      var item = DEMO_ITEMS.filter(function (x) { return x.id === params.id; })[0];
-      if (!item) {
-        return h(DemoPage, { title: "No item with that id", text: "The param did not match the data array." });
-      }
+      var productId = params.productId;
+      var reviewId = params.reviewId;
       return h(
         "div",
         { className: "demo-page" },
-        h("h4", null, item.title),
-        h("p", null, item.note),
+        h("h4", null, "Review #" + reviewId + " on product #" + productId),
+        h("div", { className: "demo-code" }, "const { productId, reviewId } = useParams()"),
         h("div", { className: "demo-code" }, "useParams() \u2192 " + JSON.stringify(params)),
-        h(Link, { to: "/items" }, "\u2190 All items")
+        h(
+          "p",
+          { className: "demo-note" },
+          "Both values are strings: productId + 1 would give \u201c" + (productId + 1) + "\u201d, so use Number(productId) + 1 = " + (Number(productId) + 1) + "."
+        ),
+        h("p", { className: "demo-note" }, "Route: /products/:productId/reviews/:reviewId")
       );
     }
 
@@ -208,68 +154,115 @@
       return h(
         "div",
         { className: "demo-inner" },
-        h(MiniNav, { items: [{ to: "/items", label: "Items" }] }),
+        h(MiniNav, {
+          items: [
+            { to: "/products/42/reviews/7", label: "42 / 7" },
+            { to: "/products/9/reviews/3", label: "9 / 3" }
+          ]
+        }),
         h(PathBar),
         h(
           Routes,
           null,
-          h(Route, { path: "/items", element: h(List) }),
-          h(Route, { path: "/items/:id", element: h(Detail) }),
-          h(Route, { path: "/", element: h(List) })
+          h(Route, { path: "/products/:productId/reviews/:reviewId", element: h(Review) }),
+          h(Route, {
+            path: "*",
+            element: h(DemoPage, { title: "Pick a review", text: "Use one of the two links above to fill both params." })
+          })
         )
       );
     }
-    return h(MemoryRouter, { initialEntries: ["/items"] }, h(App));
+    return h(MemoryRouter, { initialEntries: ["/products/42/reviews/7"] }, h(App));
   }
 
   /* ------------------------------------------------------------------ */
-  /* E4 — useNavigate: push, replace, back                               */
+  /* Exercise 3 — replace after a submit                                 */
   /* ------------------------------------------------------------------ */
-  function UseNavigateDemo() {
-    function App() {
+  function ReplaceAfterSubmitDemo() {
+    function Checkout() {
       var navigate = useNavigate();
-      var loc = useLocation();
-      var type = useNavigationType();
+      var emailState = useState("");
+      var email = emailState[0];
+      var setEmail = emailState[1];
+      return h(
+        "form",
+        {
+          className: "demo-page",
+          onSubmit: function (e) {
+            e.preventDefault();
+            navigate("/success", { replace: true });
+          }
+        },
+        h("h4", null, "Checkout"),
+        h("label", { className: "visually-hidden", htmlFor: "co-email" }, "Email"),
+        h("input", {
+          id: "co-email",
+          className: "field-input",
+          type: "email",
+          value: email,
+          placeholder: "you@example.com",
+          onChange: function (e) { setEmail(e.target.value); }
+        }),
+        h("button", { type: "submit", className: "btn btn-primary" }, "Pay and continue"),
+        h("p", { className: "demo-note" }, "Submitting calls navigate('/success', { replace: true }).")
+      );
+    }
+
+    function Success() {
+      var navigate = useNavigate();
       return h(
         "div",
-        { className: "demo-inner" },
-        h(PathBar),
-        h("p", { className: "demo-note" }, "The last navigation was a " + type + " (push adds an entry, replace swaps the current one)."),
+        { className: "demo-page" },
+        h("h4", null, "Order confirmed"),
+        h("p", null, "The checkout entry was replaced, so it is no longer in the history stack."),
         h(
           "div",
           { className: "btn-row" },
-          h("button", { type: "button", className: "btn", onClick: function () { navigate("/dashboard"); } }, "push /dashboard"),
-          h("button", { type: "button", className: "btn", onClick: function () { navigate("/dashboard", { replace: true }); } }, "replace /dashboard"),
-          h("button", { type: "button", className: "btn", onClick: function () { navigate(-1); } }, "back (-1)"),
-          h("button", { type: "button", className: "btn btn-text", onClick: function () { navigate("/login"); } }, "reset to /login")
+          h("button", { type: "button", className: "btn", onClick: function () { navigate(-1); } }, "Press Back (-1)"),
+          h(Link, { className: "btn-text", to: "/checkout" }, "Back to checkout")
         ),
+        h("p", { className: "demo-note" }, "Back lands on the cart, not on the form you just sent.")
+      );
+    }
+
+    function Cart() {
+      return h(DemoPage, {
+        title: "Cart",
+        text: "This page sits under the checkout in history. Press Back from the confirmation and you arrive here."
+      });
+    }
+
+    function App() {
+      return h(
+        "div",
+        { className: "demo-inner" },
+        h(PathBar),
         h(
           Routes,
           null,
-          h(Route, {
-            path: "/login",
-            element: h(DemoPage, { title: "Login", text: "A successful login usually calls navigate('/dashboard') or the replace version." })
-          }),
-          h(Route, {
-            path: "/dashboard",
-            element: h(DemoPage, { title: "Dashboard", text: "You are here at " + loc.pathname + ". Try Back, then check which page you land on." })
-          }),
-          h(Route, { path: "*", element: h(DemoPage, { title: "Somewhere else", text: "Use the buttons above to move around." }) })
+          h(Route, { path: "/cart", element: h(Cart) }),
+          h(Route, { path: "/checkout", element: h(Checkout) }),
+          h(Route, { path: "/success", element: h(Success) }),
+          h(Route, { path: "*", element: h(DemoPage, { title: "Somewhere else", text: "Start from the cart." }) })
         )
       );
     }
-    return h(MemoryRouter, { initialEntries: ["/login"] }, h(App));
+    return h(
+      MemoryRouter,
+      { initialEntries: ["/cart", "/checkout"], initialIndex: 1 },
+      h(App)
+    );
   }
 
   /* ------------------------------------------------------------------ */
-  /* Demo 05 — nested routes with Outlet                                 */
+  /* Exercise 4 — Outlet                                                 */
   /* ------------------------------------------------------------------ */
-  function NestedDemo() {
+  function OutletDemo() {
     function DemoLayout() {
       return h(
         "div",
         { className: "demo-shell" },
-        h("div", { className: "demo-banner" }, "Shared header — rendered once by the layout route"),
+        h("div", { className: "demo-banner" }, "Navbar — rendered by the layout, outside the Outlet"),
         h(MiniNav, {
           items: [
             { to: "/", label: "Home", end: true },
@@ -278,7 +271,7 @@
           ]
         }),
         h("div", { className: "demo-slot" }, h(Outlet)),
-        h("div", { className: "demo-banner demo-banner--foot" }, "Shared footer — also outside the Outlet")
+        h("div", { className: "demo-banner demo-banner--foot" }, "Footer — also outside the Outlet")
       );
     }
 
@@ -293,8 +286,8 @@
           h(
             Route,
             { path: "/", element: h(DemoLayout) },
-            h(Route, { index: true, element: h(DemoPage, { title: "Home", text: "The only thing that changes between routes is what sits in the Outlet." }) }),
-            h(Route, { path: "team", element: h(DemoPage, { title: "Team", text: "Header and footer stayed put; only this block was replaced." }) }),
+            h(Route, { index: true, element: h(DemoPage, { title: "Home", text: "Only the block between the two banners is swapped by the router." }) }),
+            h(Route, { path: "team", element: h(DemoPage, { title: "Team", text: "The navbar and footer did not re-render \u2014 they sit outside the Outlet." }) }),
             h(Route, { path: "pricing", element: h(DemoPage, { title: "Pricing", text: "Same layout, different child route." }) })
           ),
           h(Route, { path: "*", element: h(DemoPage, { title: "404", text: "Unknown path." }) })
@@ -305,7 +298,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Demo 06 — useSearchParams                                           */
+  /* Extra demo — useSearchParams                                        */
   /* ------------------------------------------------------------------ */
   var RESOURCES = [
     { id: "r1", name: "Flexbox cheat sheet", kind: "CSS", price: 0 },
@@ -365,14 +358,14 @@
           })
         ),
         shown.length === 0 && h("p", { className: "demo-note" }, "Nothing matched \u201c" + q + "\u201d."),
-        h("p", { className: "demo-note" }, "Reload the page and the filter survives, because it lives in the URL, not in state.")
+        h("p", { className: "demo-note" }, "The filter lives in the URL, so it survives a refresh and can be shared.")
       );
     }
     return h(MemoryRouter, { initialEntries: ["/resources"] }, h(App));
   }
 
   /* ------------------------------------------------------------------ */
-  /* Demo 07 — protected routes                                          */
+  /* Extra demo — protected routes                                       */
   /* ------------------------------------------------------------------ */
   function ProtectedDemo() {
     var authState = useState(false);
@@ -430,7 +423,7 @@
             }),
             " Signed in"
           ),
-          signedIn && h("button", { type: "button", className: "btn btn-text", onClick: function () { setSignedIn(false); } }, "Sign out")
+          signedIn && h("button", { type: "button", className: "btn-text", onClick: function () { setSignedIn(false); } }, "Sign out")
         ),
         h(
           Routes,
@@ -439,7 +432,7 @@
           h(
             Route,
             { element: h(Guard) },
-            h(Route, { path: "/dashboard", element: h(DemoPage, { title: "Dashboard", text: "Protected: you only see this because signedIn is true." }) }),
+            h(Route, { path: "/dashboard", element: h(DemoPage, { title: "Dashboard", text: "Protected: visible only because signedIn is true." }) }),
             h(Route, { path: "/settings", element: h(DemoPage, { title: "Settings", text: "Same guard, second private page." }) })
           ),
           h(Route, { path: "*", element: h(Navigate, { to: "/login", replace: true }) })
@@ -450,206 +443,20 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Challenge — a four-page SPA                                         */
+  /* Practice challenge — the Course Catalog app                         */
   /* ------------------------------------------------------------------ */
-  var SPRINT_SESSIONS = [
-    { id: "arrays", title: "Array methods drill", topic: "JavaScript", minutes: 45, summary: "map, filter, reduce \u2014 twenty small problems, no loops allowed.", takeaway: "reduce is just a loop with a return value you actually keep." },
-    { id: "effects", title: "useEffect cleanup lab", topic: "React", minutes: 60, summary: "A timer and a fetch that both leak until you add a cleanup function.", takeaway: "Every effect that starts something needs a way to stop it." },
-    { id: "grid", title: "Grid in three layouts", topic: "CSS", minutes: 30, summary: "Card wall, sidebar, and a two-column article with one grid each.", takeaway: "auto-fit + minmax replaces most media queries I used to write." },
-    { id: "routes", title: "Router deep links", topic: "React", minutes: 50, summary: "A four-page app where every state is in the URL.", takeaway: "If a view can be shared, its state belongs in the URL." }
-  ];
-
-  function ChallengeDemo() {
-    function SprintLayout() {
-      return h(
-        "div",
-        { className: "demo-shell" },
-        h(
-          "div",
-          { className: "sprint-head" },
-          h("strong", null, "Study Sprint"),
-          h(
-            "nav",
-            { className: "demo-nav", "aria-label": "Study Sprint pages" },
-            [
-              { to: "/", label: "Home", end: true },
-              { to: "/about", label: "About" },
-              { to: "/sessions", label: "Sessions" },
-              { to: "/sessions/arrays", label: "One session" },
-              { to: "/nowhere", label: "404" }
-            ].map(function (i) {
-              return h(
-                NavLink,
-                {
-                  key: i.to,
-                  to: i.to,
-                  end: i.end,
-                  className: function (state) { return state.isActive ? "is-active" : ""; }
-                },
-                i.label
-              );
-            })
-          )
-        ),
-        h(PathBar),
-        h("div", { className: "demo-slot" }, h(Outlet))
-      );
-    }
-
-    function Home() {
-      var topics = {};
-      SPRINT_SESSIONS.forEach(function (s) { topics[s.topic] = true; });
-      var minutes = SPRINT_SESSIONS.reduce(function (sum, s) { return sum + s.minutes; }, 0);
-      return h(
-        "div",
-        { className: "demo-page" },
-        h("h4", null, "Plan the week, then log what actually happened."),
-        h("p", null, "Four sessions, three topics, one page each \u2014 a small app to practise routes, params and a filtered list."),
-        h(
-          "div",
-          { className: "mini-grid" },
-          h("div", { className: "mini-card" }, h("strong", null, SPRINT_SESSIONS.length), h("span", null, "sessions")),
-          h("div", { className: "mini-card" }, h("strong", null, Object.keys(topics).length), h("span", null, "topics")),
-          h("div", { className: "mini-card" }, h("strong", null, minutes + " min"), h("span", null, "planned"))
-        ),
-        h(Link, { className: "btn", to: "/sessions" }, "Open the session list")
-      );
-    }
-
-    function About() {
-      return h(
-        "div",
-        { className: "demo-page" },
-        h("h4", null, "About this app"),
-        h("p", null, "Built for the React Router challenge: a shared layout, active nav links, a parameterised detail page and a catch-all 404."),
-        h(
-          "ul",
-          { className: "point-list" },
-          h("li", null, "Data lives in one array, not in the markup."),
-          h("li", null, "The list filters by topic without leaving the route."),
-          h("li", null, "The detail page reads :id and offers a real Back button.")
-        )
-      );
-    }
-
-    function Sessions() {
-      var filterState = useState("All");
-      var filter = filterState[0];
-      var setFilter = filterState[1];
-      var topics = ["All"];
-      SPRINT_SESSIONS.forEach(function (s) {
-        if (topics.indexOf(s.topic) === -1) topics.push(s.topic);
-      });
-      var shown = filter === "All"
-        ? SPRINT_SESSIONS
-        : SPRINT_SESSIONS.filter(function (s) { return s.topic === filter; });
-
-      return h(
-        "div",
-        { className: "demo-page" },
-        h("h4", null, "Sessions"),
-        h(
-          "div",
-          { className: "filter-row" },
-          topics.map(function (t) {
-            return h(
-              "button",
-              {
-                key: t,
-                type: "button",
-                className: "chip",
-                "aria-pressed": filter === t,
-                onClick: function () { setFilter(t); }
-              },
-              t
-            );
-          })
-        ),
-        h(
-          "div",
-          { className: "mini-grid" },
-          shown.map(function (s) {
-            return h(
-              "div",
-              { className: "mini-card", key: s.id },
-              h("strong", null, h(Link, { to: "/sessions/" + s.id }, s.title)),
-              h("span", null, s.topic + " \u00b7 " + s.minutes + " min")
-            );
-          })
-        ),
-        shown.length === 0 && h("p", { className: "demo-note" }, "No sessions in this topic yet.")
-      );
-    }
-
-    function SessionDetail() {
-      var params = useParams();
-      var navigate = useNavigate();
-      var session = SPRINT_SESSIONS.filter(function (s) { return s.id === params.id; })[0];
-
-      if (!session) {
-        return h(
-          "div",
-          { className: "demo-page" },
-          h("h4", null, "No session with id \u201c" + params.id + "\u201d"),
-          h("p", null, "useParams gave a value that is not in the data array."),
-          h(Link, { to: "/sessions" }, "\u2190 Back to the list")
-        );
-      }
-
-      return h(
-        "div",
-        { className: "demo-page" },
-        h(
-          "div",
-          { className: "btn-row" },
-          h("button", { type: "button", className: "btn", onClick: function () { navigate(-1); } }, "\u2190 Back"),
-          h(Link, { className: "btn-text", to: "/sessions" }, "All sessions")
-        ),
-        h("h4", null, session.title),
-        h("p", null, session.summary),
-        h("div", { className: "demo-code" }, "useParams() \u2192 " + JSON.stringify(params)),
-        h("p", { className: "demo-note" }, "Takeaway: " + session.takeaway),
-        h("p", { className: "demo-note" }, session.topic + " \u00b7 " + session.minutes + " minutes")
-      );
-    }
-
-    function NotFound() {
-      return h(
-        "div",
-        { className: "demo-page" },
-        h("h4", null, "404 \u2014 no route matched"),
-        h("p", null, "The catch-all route inside the layout still shows the nav, so the visitor can get back."),
-        h(Link, { to: "/" }, "Go home")
-      );
-    }
-
-    function App() {
-      return h(
-        Routes,
-        null,
-        h(
-          Route,
-          { path: "/", element: h(SprintLayout) },
-          h(Route, { index: true, element: h(Home) }),
-          h(Route, { path: "about", element: h(About) }),
-          h(Route, { path: "sessions", element: h(Sessions) }),
-          h(Route, { path: "sessions/:id", element: h(SessionDetail) }),
-          h(Route, { path: "*", element: h(NotFound) })
-        )
-      );
-    }
-    return h(MemoryRouter, { initialEntries: ["/"] }, h(App));
+  function CatalogDemo() {
+    return h(MemoryRouter, { initialEntries: ["/"] }, h(window.CourseCatalog.Routes));
   }
 
   /* ------------------------------------------------------------------ */
   /* Mount everything                                                    */
   /* ------------------------------------------------------------------ */
-  mount("e1-setup", SetupDemo);
-  mount("e2-link-navlink", LinkVsNavLinkDemo);
-  mount("e3-params", UseParamsDemo);
-  mount("e4-navigate", UseNavigateDemo);
-  mount("d5-nested", NestedDemo);
+  mount("ex1-link", LinkVsAnchorDemo);
+  mount("ex2-params", TwoParamsDemo);
+  mount("ex3-replace", ReplaceAfterSubmitDemo);
+  mount("ex4-outlet", OutletDemo);
   mount("d6-search-params", SearchParamsDemo);
   mount("d7-protected", ProtectedDemo);
-  mount("challenge", ChallengeDemo);
+  mount("challenge", CatalogDemo);
 })();
