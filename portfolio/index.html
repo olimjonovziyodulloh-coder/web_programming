@@ -383,17 +383,6 @@
     </section>
   </main>
 
-  <footer>
-    <div class="wrap footer-inner">
-      <span>© <span id="year">2026</span> Olimjonov Ziyodulloh</span>
-      <div class="footer-links">
-        <a href="https://github.com/olimjonovziyodulloh-coder" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
-        <a href="../index.html">ARCHIVE ↗</a>
-        <a href="../week10/task1.html">TASKS ↗</a>
-        <a href="https://olimjonovziyodulloh-coder.github.io/react-lab/">REACT LAB ↗</a>
-      </div>
-    </div>
-  </footer>
 
   <script>
     (function () {
@@ -418,8 +407,6 @@
           menu.setAttribute("aria-expanded", "false");
         }
       });
-
-      document.getElementById("year").textContent = new Date().getFullYear();
 
       if ("IntersectionObserver" in window) {
         var observer = new IntersectionObserver(function (entries) {
