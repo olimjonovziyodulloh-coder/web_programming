@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e0d0f">
+  <meta name="description" content="Olimjonov Ziyodulloh — portfolio rebuilt as a React Router single-page app: Home, About, Projects, project detail pages and a controlled contact form.">
+  <title>Home · Olimjonov Ziyodulloh · Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap"></noscript>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>
+    <p style="padding:24px;color:#e6e1db;font-family:Arial,sans-serif">
+      This portfolio is a React single-page app, so it needs JavaScript. The content is also
+      available on the <a href="../../portfolio/" style="color:#d9b877">static portfolio page</a>.
+    </p>
+  </noscript>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- React Router 6 UMD builds need these two globals loaded first: RemixRouter, then ReactRouter -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@remix-run/router@1.23.0/dist/router.umd.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-router@6.30.1/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-router-dom@6.30.1/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script defer src="data.js"></script>
+  <script defer src="pages.js"></script>
+  <script defer src="layout.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

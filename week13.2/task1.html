@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e0d0f">
+  <meta name="description" content="Week 13.2: React Router and navigation — BrowserRouter, Routes, Link and NavLink, useParams, useNavigate, nested routes with Outlet, useSearchParams and protected routes, plus a portfolio rebuilt as a single-page app.">
+  <title>Week 13.2: React Router &amp; Navigation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=swap"></noscript>
+
+  <style>
+    :root{
+      --bg:#0e0d0f; --panel:#161416; --panel-hi:#1d1a1c; --line:#2e2729;
+      --crimson:#9c2b2b; --crimson-deep:#5e1c1f;
+      --gold:#b8924f; --gold-soft:#8d7240; --gold-light:#d9b877;
+      --text:#e6e1db; --muted:#8f8a86;
+      --reactor:#6fa8b8; --blue:#2c4a86; --blue-deep:#17284a; --web:#8fa0c4;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:"Inter",Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;position:relative}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at 80% 0%,rgba(156,43,43,0.16),transparent 50%),radial-gradient(ellipse at 10% 100%,rgba(44,74,134,0.20),transparent 50%)}
+    a{color:var(--gold)} a:hover{color:var(--gold-light)}
+    a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .skip-link{position:absolute;left:-9999px;top:0.5rem;z-index:9999;background:#1a2744;color:#fff;padding:0.55rem 1rem;text-decoration:none;font-size:14px;border:2px solid var(--gold)}
+    .skip-link:focus{left:0.5rem}
+    body > header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:22px 24px 56px}
+    .header-top{max-width:1000px;margin:0 auto 40px;padding-bottom:14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted);position:relative;z-index:1}
+    .header-top strong{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.6px;color:#c7c0b8}
+    .header-top a{color:#c7c0b8} .header-top a:hover{color:var(--gold)}
+    .web{position:absolute;top:0;left:0;width:300px;height:300px;opacity:0.16;pointer-events:none;z-index:0}
+    .reactor{position:absolute;top:50%;right:max(-120px,calc(50% - 640px));width:420px;height:420px;transform:translateY(-50%);opacity:0.22;pointer-events:none;z-index:0}
+    .reactor .ring-slow{transform-origin:200px 200px;animation:spin 120s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .header-content{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+    .kicker{color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+    h1{margin-top:10px;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:clamp(38px,7vw,68px);line-height:1;font-weight:700;letter-spacing:1px;color:#efe9e1}
+    .subtitle{margin-top:18px;max-width:640px;color:var(--muted);font-size:15px}
+    .student{display:inline-block;margin-top:26px;padding:12px 18px 12px 16px;border-style:solid;border-width:0 0 0 3px;border-image:linear-gradient(var(--crimson),var(--blue)) 1;background:linear-gradient(90deg,rgba(156,43,43,0.18),transparent)}
+    .student-name{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:0.5px;color:#f0e6d6;line-height:1.2}
+    .student-id{margin-top:2px;font-size:13px;color:var(--muted)}
+    .student-id strong{color:var(--gold);font-weight:500;letter-spacing:1px}
+    .topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;list-style:none}
+    .topics li{border:1px solid var(--line);border-left:2px solid var(--crimson);padding:5px 12px;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:0.5px;color:#c7c0b8;background:rgba(255,255,255,0.02)}
+    .topics li:nth-child(even){border-left-color:var(--blue)}
+    main{max-width:1000px;margin:0 auto;padding:44px 24px 64px}
+    .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .section-heading h2{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:0.5px}
+    .section-heading p{color:var(--muted);font-size:13px}
+    .section-heading-spaced{margin-top:44px}
+    .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px 16px;margin-bottom:20px;color:#c7c0b8;font-size:0.94rem}
+    code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.88em}
+    .exercise-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;align-items:stretch}
+    .exercise-card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson);padding:18px 20px 18px}
+    .exercise-card:nth-child(even){border-left-color:var(--blue)}
+    .exercise-card::after{content:"";position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-right:2px solid var(--gold-soft);border-bottom:2px solid var(--gold-soft);pointer-events:none;transition:border-color 0.2s}
+    .exercise-card:nth-child(even)::after{border-color:var(--blue)}
+    .exercise-card:hover::after{border-color:var(--gold)}
+    .exercise-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .exercise-tag{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:3px 8px;background:var(--crimson-deep);border:1px solid var(--crimson);color:#ecd9c6;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.08em}
+    .exercise-card:nth-child(even) .exercise-tag{background:var(--blue-deep);border-color:var(--blue)}
+    .exercise-head h3{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:18px;line-height:1.2;letter-spacing:0.3px;color:#f0e6d6}
+    .exercise-desc{color:#a8a29b;font-size:0.88rem}
+    .demo{margin:14px 0 4px;padding:14px;background:#121011;border:1px solid #2a2426;border-radius:4px;display:grid;gap:10px;align-content:start}
+    .demo-fallback{color:#a8a29b;font-size:0.85rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 16px;background:#241c1e;border:1px solid var(--line);color:var(--text);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.5px;cursor:pointer;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:background 0.2s,border-color 0.2s,color 0.2s}
+    .btn:hover{border-color:var(--gold);color:var(--gold-light)}
+    .btn-primary{background:var(--crimson-deep);border-color:var(--crimson);color:#f2e4d6}
+    .btn-primary:hover{background:var(--crimson);border-color:var(--gold-soft);color:#fff}
+    .btn-text{background:none;border:0;padding:6px 2px;color:var(--gold);font-family:"Inter",Arial,Helvetica,sans-serif;font-size:13px;text-decoration:underline;cursor:pointer;min-height:0}
+    .btn-text:hover{color:var(--gold-light)}
+    .btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    .field-input{width:100%;padding:9px 12px;background:#0f0d0f;border:1px solid var(--line);border-radius:3px;color:var(--text);font:0.9rem/1.5 "Inter",Arial,Helvetica,sans-serif}
+    .field-input::placeholder{color:#8f8a86;opacity:1}
+    .chip{padding:6px 13px;background:#241c1e;border:1px solid var(--line);border-radius:999px;color:var(--text);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background 0.2s,border-color 0.2s,color 0.2s}
+    .chip:hover{border-color:var(--gold);color:var(--gold-light)}
+    .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#17120a}
+    .check-list{list-style:none;display:grid;gap:6px}
+    .check-list li{color:#d8d2ca;font-size:0.9rem;padding-left:20px;position:relative}
+    .check-list li::before{content:"";position:absolute;left:2px;top:0.55em;width:7px;height:7px;border:1px solid var(--gold-soft);transform:rotate(45deg)}
+    .code-disclosure{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line)}
+    .code-disclosure summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
+    .code-disclosure summary:hover{color:var(--gold-light)}
+    pre{margin:10px 0 0;padding:14px 16px;background:#09080a;border:1px solid var(--line);color:#ddd6cc;border-radius:4px;overflow-x:auto;font:0.76rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
+    pre code{background:none;color:inherit;padding:0;font-size:inherit}
+    .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    footer{text-align:center;padding:28px 20px;border-top:1px solid var(--line);background:rgba(10,9,10,0.7)}
+    footer p{color:var(--muted);font-size:13px}
+    .takeaway-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:8px}
+    .takeaway{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson)}
+    .takeaway:nth-child(even){border-left-color:var(--blue)}
+    .takeaway-num{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:22px;font-weight:700;line-height:1;color:var(--gold-soft)}
+    .takeaway p{color:#c7c0b8;font-size:0.88rem}
+    .page-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+    .exercise-card--wide{grid-column:1/-1}
+
+    /* router demo chrome */
+    .demo-inner{display:grid;gap:10px}
+    .demo-shell{display:grid;gap:8px}
+    .demo-slot{display:grid;gap:8px}
+    .demo-nav{display:flex;flex-wrap:wrap;gap:5px}
+    .demo-nav a{padding:5px 11px;background:#1a1618;border:1px solid var(--line);color:#c7c0b8;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;transition:background 0.2s,border-color 0.2s,color 0.2s}
+    .demo-nav a:hover{border-color:var(--gold);color:var(--gold-light)}
+    .demo-nav a.is-active{background:rgba(184,146,79,0.14);border-color:var(--gold-soft);color:var(--gold-light)}
+    .path-bar{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 10px;background:#09080a;border:1px solid var(--line);border-radius:3px;font:0.72rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8d9ba3}
+    .path-bar b{color:#9fc3cf;font-weight:600;overflow-wrap:anywhere}
+    .demo-page{display:grid;gap:8px;padding:12px;background:#1a1618;border:1px solid #2a2426;border-left:2px solid var(--blue)}
+    .demo-page h4{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:16px;color:#f0e6d6;line-height:1.25}
+    .demo-page p{font-size:13.5px;color:#b5afa8}
+    .demo-note{font-size:12.5px;color:#a8a29b}
+    .demo-code{padding:8px 10px;background:#09080a;border:1px solid var(--line);font:0.74rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fc3cf;overflow-x:auto}
+    .demo-banner{padding:6px 10px;background:rgba(184,146,79,0.10);border:1px dashed var(--gold-soft);color:#d9b877;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:0.06em;text-transform:uppercase}
+    .demo-banner--foot{background:rgba(44,74,134,0.14);border-color:var(--blue);color:#a8bde0}
+    .demo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .demo-row .field-input{flex:1 1 180px;min-width:140px}
+    .demo-check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#d8d2ca;cursor:pointer}
+    .demo-check input{width:16px;height:16px;accent-color:#b8924f;cursor:pointer}
+    .demo-list{list-style:none;display:grid;gap:4px}
+    .demo-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:#1a1618;border:1px solid #2a2426;font-size:13.5px;color:#d8d2ca}
+    .demo-meta{color:var(--muted);font-size:12.5px;white-space:nowrap}
+    .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+    .mini-card{display:grid;gap:3px;padding:10px 12px;background:#221c1e;border:1px solid var(--line)}
+    .mini-card strong{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:14.5px;color:#e8e2da;line-height:1.3}
+    .mini-card strong a{color:#e8e2da} .mini-card strong a:hover{color:var(--gold-light)}
+    .mini-card span{font-size:12px;color:var(--muted)}
+    .filter-row{display:flex;flex-wrap:wrap;gap:6px}
+    .point-list{list-style:none;display:grid;gap:6px}
+    .point-list li{padding:8px 12px;background:#221c1e;border:1px solid var(--line);border-left:2px solid var(--gold-soft);font-size:13.5px;color:#d8d2ca}
+    .sprint-head{display:grid;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+    .sprint-head strong{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:15px;color:#f0e6d6;letter-spacing:0.06em;text-transform:uppercase}
+    .anatomy{display:grid;gap:8px;margin-bottom:8px}
+    .anatomy-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--blue)}
+    .anatomy-row dt{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold)}
+    .anatomy-row dd{font-size:0.9rem;color:#d8d2ca}
+    .anatomy-row code{font-size:0.84em}
+    .compare{width:100%;border-collapse:collapse;font-size:0.88rem}
+    .compare th,.compare td{text-align:left;padding:8px 12px;border:1px solid var(--line)}
+    .compare th{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#d9b877;background:#1a1618}
+    .compare td{color:#c7c0b8}
+    .compare tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+
+    @media (max-width:600px){
+      body > header{padding:18px 18px 40px}
+      .header-top{margin-bottom:28px;flex-direction:column;align-items:flex-start;gap:4px}
+      .web{width:200px;height:200px} .reactor{width:280px;height:280px;right:-90px;opacity:0.16}
+      main{padding:28px 14px 40px} .section-heading{flex-direction:column;align-items:flex-start;gap:2px}
+      .exercise-grid{grid-template-columns:1fr}
+      .exercise-card{padding:16px 14px}
+      pre{font-size:0.72rem;padding:12px}
+      .takeaway-grid{grid-template-columns:1fr}
+      .anatomy-row{grid-template-columns:1fr}
+      .compare th,.compare td{padding:6px 8px;font-size:0.8rem}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reactor .ring-slow{animation:none}*,*::before,*::after{transition:none !important}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <svg class="web" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      <path d="M0 0L300 0M0 0L290 78M0 0L260 150M0 0L212 212M0 0L150 260M0 0L78 290M0 0L0 300M55 0 Q47 6 53 14M53 14 Q44 18 48 27M48 27 Q38 29 39 39M39 39 Q29 38 28 48M28 48 Q18 44 14 53M14 53 Q6 47 0 55M110 0 Q94 12 106 28M106 28 Q87 36 95 55M95 55 Q75 58 78 78M78 78 Q58 75 55 95M55 95 Q36 87 28 106M28 106 Q12 94 0 110M165 0 Q141 19 159 43M159 43 Q131 54 143 82M143 82 Q113 86 117 117M117 117 Q86 113 83 143M83 143 Q54 131 43 159M43 159 Q19 141 0 165M220 0 Q188 25 213 57M213 57 Q175 72 191 110M191 110 Q150 115 156 156M156 156 Q115 150 110 191M110 191 Q72 175 57 213M57 213 Q25 188 0 220M275 0 Q234 31 266 71M266 71 Q218 91 238 137M238 137 Q188 144 194 194M194 194 Q144 188 138 238M138 238 Q91 218 71 266M71 266 Q31 234 0 275" fill="none" stroke="var(--web)" stroke-width="1.2"/>
+    </svg>
+    <svg class="reactor" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="var(--reactor)" stroke-width="2">
+        <circle cx="200" cy="200" r="190" stroke-width="1"/>
+        <circle cx="200" cy="200" r="150"/>
+        <circle cx="200" cy="200" r="70"/>
+        <circle cx="200" cy="200" r="30" stroke-width="3"/>
+        <g class="ring-slow" stroke-width="14" stroke-dasharray="38 22"><circle cx="200" cy="200" r="110"/></g>
+        <g stroke-width="1">
+          <line x1="200" y1="10" x2="200" y2="50"/><line x1="200" y1="350" x2="200" y2="390"/>
+          <line x1="10" y1="200" x2="50" y2="200"/><line x1="350" y1="200" x2="390" y2="200"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="header-top">
+      <strong>Olimjonov Ziyodulloh</strong>
+      <span>Week 13.2 · <a href="../index.html">Course archive</a></span>
+    </div>
+
+    <div class="header-content">
+      <p class="kicker">Web Programming · K0126_002 · Week 13.2 · Friday</p>
+      <h1>React Router &amp; Navigation</h1>
+      <p class="subtitle">
+        Multi-page apps without page reloads: routes, links, URL parameters, programmatic
+        navigation, nested layouts, query strings — and my portfolio rebuilt as a single-page app.
+      </p>
+
+      <div class="student">
+        <p class="student-name">Olimjonov Ziyodulloh</p>
+        <p class="student-id">Student ID <strong>202537557</strong></p>
+      </div>
+
+      <ul class="topics">
+        <li>Routes &amp; Route</li>
+        <li>Link / NavLink</li>
+        <li>useParams</li>
+        <li>useNavigate</li>
+        <li>Outlet</li>
+        <li>useSearchParams</li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ Homework 50% ============ -->
+    <div class="section-heading">
+      <h2>Homework — Portfolio as a React SPA</h2>
+      <p>50% · repo URL + GitHub Pages URL</p>
+    </div>
+
+    <p class="note">
+      My portfolio rebuilt with React Router 6: one shared layout with a <code>NavLink</code> menu
+      and five routes — Home, About, Projects, a detail page per project
+      (<code>/projects/:id</code>) and Contact — plus a 404 catch-all. All project content lives in
+      <code>data.js</code>. The contact page is the controlled form from Monday; with no server on
+      GitHub Pages a valid submit writes the message to the console.
+    </p>
+
+    <div class="exercise-grid">
+      <article class="exercise-card exercise-card--wide" id="homework">
+        <header class="exercise-head"><span class="exercise-tag">HW</span><h3>Portfolio SPA — five routes, no reloads</h3></header>
+        <p class="exercise-desc">
+          Same theme and same copy as my static portfolio, but every section is now a route.
+          The layout renders once; only the <code>Outlet</code> changes between pages.
+        </p>
+
+        <ul class="check-list">
+          <li>Home, About, Projects and Contact share one Layout with a <code>NavLink</code> navbar</li>
+          <li>Project data in a separate <code>data.js</code>, not hardcoded in the markup</li>
+          <li>Each project links to <code>/projects/:id</code>; the detail page reads it with <code>useParams</code></li>
+          <li>Contact page: controlled React form that logs the message to the console</li>
+          <li>Unknown URLs fall through to a 404 page inside the layout</li>
+        </ul>
+
+        <div class="btn-row" style="margin-top:14px">
+          <a class="btn btn-primary" href="portfolio/index.html">Open live app &rarr;</a>
+          <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/tree/main/week13.2/portfolio">Source</a>
+          <a class="btn" href="../portfolio/">Static portfolio</a>
+        </div>
+
+        <details class="code-disclosure">
+          <summary>View the route table</summary>
+          <pre><code>&lt;Routes&gt;
+  &lt;Route path="/" element={&lt;Layout /&gt;}&gt;
+    &lt;Route index element={&lt;Home /&gt;} /&gt;
+    &lt;Route path="about" element={&lt;About /&gt;} /&gt;
+    &lt;Route path="projects" element={&lt;Projects /&gt;} /&gt;
+    &lt;Route path="projects/:id" element={&lt;ProjectDetail /&gt;} /&gt;
+    &lt;Route path="contact" element={&lt;Contact /&gt;} /&gt;
+    &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+  &lt;/Route&gt;
+&lt;/Routes&gt;</code></pre>
+        </details>
+      </article>
+    </div>
+
+    <!-- ============ Practice challenge 30% ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Practice Challenge — Four-page SPA</h2>
+      <p>30% · the challenge from the lecture</p>
+    </div>
+
+    <p class="note">
+      A four-page app with a shared layout: Home with three stat callouts, About, a filterable
+      list, a detail page that reads <code>:id</code>, a real Back button and a 404. The app below
+      runs in a memory router, so its URL bar is simulated inside the card.
+    </p>
+
+    <div class="exercise-grid">
+      <article class="exercise-card exercise-card--wide" id="challenge">
+        <header class="exercise-head"><span class="exercise-tag">CH</span><h3>Study Sprint — four pages, one layout</h3></header>
+        <p class="exercise-desc">
+          Home / About / Sessions / Sessions/:id / 404. NavLink marks the current page, the list
+          filters by topic with state, and the detail page uses <code>useParams</code> plus
+          <code>useNavigate(-1)</code>.
+        </p>
+        <div class="demo" data-demo="challenge">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript. The code is below.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>&lt;Route path="/" element={&lt;SprintLayout /&gt;}&gt;
+  &lt;Route index element={&lt;Home /&gt;} /&gt;
+  &lt;Route path="about" element={&lt;About /&gt;} /&gt;
+  &lt;Route path="sessions" element={&lt;Sessions /&gt;} /&gt;
+  &lt;Route path="sessions/:id" element={&lt;SessionDetail /&gt;} /&gt;
+  &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+&lt;/Route&gt;</code></pre>
+        </details>
+      </article>
+    </div>
+
+    <!-- ============ Exercises 1-4 ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Practice Exercises 1–4</h2>
+      <p>20% · setup, links, params, navigate</p>
+    </div>
+
+    <p class="note">
+      Four exercises from the lecture: declare routes with a 404 catch-all, tell
+      <code>Link</code> from <code>NavLink</code>, read a URL parameter, and move between pages
+      from code with <code>useNavigate</code>.
+    </p>
+
+    <div class="exercise-grid">
+      <article class="exercise-card" id="ex-1">
+        <header class="exercise-head"><span class="exercise-tag">E1</span><h3>Routes and the 404 catch-all</h3></header>
+        <p class="exercise-desc">
+          Three real routes plus <code>path="*"</code>. Click “Unknown link” and the catch-all
+          renders instead of an empty screen.
+        </p>
+        <div class="demo" data-demo="e1-setup">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>&lt;Routes&gt;
+  &lt;Route path="/" element={&lt;Home /&gt;} /&gt;
+  &lt;Route path="/schedule" element={&lt;Schedule /&gt;} /&gt;
+  &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+&lt;/Routes&gt;</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="ex-2">
+        <header class="exercise-head"><span class="exercise-tag">E2</span><h3>Link vs NavLink</h3></header>
+        <p class="exercise-desc">
+          The top row uses <code>Link</code> and never highlights; the bottom row uses
+          <code>NavLink</code> and marks the page you are on. The mount time never changes,
+          which is how you know nothing reloaded.
+        </p>
+        <div class="demo" data-demo="e2-link-navlink">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>&lt;NavLink
+  to="/notes"
+  className={({ isActive }) =&gt; (isActive ? "nav-link active" : "nav-link")}
+&gt;
+  Notes
+&lt;/NavLink&gt;</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="ex-3">
+        <header class="exercise-head"><span class="exercise-tag">E3</span><h3>useParams</h3></header>
+        <p class="exercise-desc">
+          One component, three URLs. The card prints the exact object
+          <code>useParams()</code> returns, so you can see the value is always a string.
+        </p>
+        <div class="demo" data-demo="e3-params">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>const { id } = useParams();
+const item = items.find((x) =&gt; x.id === id);
+// /items/atlas  →  { id: "atlas" }</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="ex-4">
+        <header class="exercise-head"><span class="exercise-tag">E4</span><h3>useNavigate: push, replace, back</h3></header>
+        <p class="exercise-desc">
+          Three ways to move from code. Watch the “navigation:” label change between PUSH,
+          REPLACE and POP.
+        </p>
+        <div class="demo" data-demo="e4-navigate">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>navigate("/dashboard");                  // push
+navigate("/dashboard", { replace: true }); // swap the entry
+navigate(-1);                            // browser Back</code></pre>
+        </details>
+      </article>
+    </div>
+
+    <!-- ============ Lecture demos 05-07 ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Lecture Demos 05–07</h2>
+      <p>Nested layouts, query strings, guards</p>
+    </div>
+
+    <div class="exercise-grid">
+      <article class="exercise-card" id="demo-5">
+        <header class="exercise-head"><span class="exercise-tag">05</span><h3>Nested routes and Outlet</h3></header>
+        <p class="exercise-desc">
+          The header and footer sit outside the <code>Outlet</code>, so they survive every child
+          route. Only the slot in the middle is replaced.
+        </p>
+        <div class="demo" data-demo="d5-nested">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>function Layout() {
+  return (
+    &lt;div&gt;
+      &lt;Navigation /&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+      &lt;Footer /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="demo-6">
+        <header class="exercise-head"><span class="exercise-tag">06</span><h3>useSearchParams</h3></header>
+        <p class="exercise-desc">
+          Search and sort are written into the query string, so the filtered view is shareable
+          and survives a refresh.
+        </p>
+        <div class="demo" data-demo="d6-search-params">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>const [params, setParams] = useSearchParams();
+const q = params.get("q") || "";
+setParams({ q: value, sort: "price" });
+// /resources?q=grid&amp;sort=price</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="demo-7">
+        <header class="exercise-head"><span class="exercise-tag">07</span><h3>Protected routes</h3></header>
+        <p class="exercise-desc">
+          A guard component returns <code>Outlet</code> when signed in and
+          <code>Navigate</code> when not. Tick the box and the private pages open.
+        </p>
+        <div class="demo" data-demo="d7-protected">
+          <noscript><p class="demo-fallback">This interactive demo needs JavaScript.</p></noscript>
+        </div>
+        <details class="code-disclosure">
+          <summary>View React code</summary>
+          <pre><code>function ProtectedRoute() {
+  return isAuthenticated
+    ? &lt;Outlet /&gt;
+    : &lt;Navigate to="/login" replace /&gt;;
+}</code></pre>
+        </details>
+      </article>
+    </div>
+
+    <!-- ============ URL anatomy ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Anatomy of a URL</h2>
+      <p>Where each piece of state lives</p>
+    </div>
+
+    <dl class="anatomy">
+      <div class="anatomy-row">
+        <dt>Path</dt>
+        <dd><code>/projects</code> — matched by <code>&lt;Route path="/projects"&gt;</code></dd>
+      </div>
+      <div class="anatomy-row">
+        <dt>URL parameter</dt>
+        <dd><code>/projects/2</code> — read with <code>useParams()</code> as <code>{ id: "2" }</code></dd>
+      </div>
+      <div class="anatomy-row">
+        <dt>Query parameter</dt>
+        <dd><code>?sort=price</code> — read and written with <code>useSearchParams()</code></dd>
+      </div>
+    </dl>
+
+    <!-- ============ v5 to v6 ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>React Router v5 → v6</h2>
+      <p>What changed in the API</p>
+    </div>
+
+    <table class="compare">
+      <caption class="visually-hidden">React Router v5 APIs and their v6 replacements</caption>
+      <thead>
+        <tr><th scope="col">v5</th><th scope="col">v6</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>&lt;Switch&gt;</code> (first match)</td><td><code>&lt;Routes&gt;</code> (best match)</td></tr>
+        <tr><td><code>component={Home}</code></td><td><code>element={&lt;Home /&gt;}</code></td></tr>
+        <tr><td><code>useHistory()</code></td><td><code>useNavigate()</code></td></tr>
+        <tr><td>Children rendered inside the component</td><td><code>&lt;Outlet /&gt;</code> for nested routes</td></tr>
+        <tr><td><code>exact</code> prop</td><td>Exact by default</td></tr>
+        <tr><td><code>path="/"</code> for home</td><td><code>index</code> prop for the index route</td></tr>
+      </tbody>
+    </table>
+
+    <p class="note" style="margin-top:16px">
+      In React Router 7 the API above is unchanged — only the recommended import moves from
+      <code>react-router-dom</code> to <code>react-router</code>, and <code>react-router-dom</code>
+      still works as a re-export.
+    </p>
+
+    <!-- ============ Takeaways ============ -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Key takeaways</h2>
+      <p>Six rules for routing</p>
+    </div>
+
+    <ol class="takeaway-grid">
+      <li class="takeaway"><span class="takeaway-num">01</span><p><code>BrowserRouter</code> wraps the app, <code>Routes</code> holds the routes, <code>Route</code> maps a path to an element.</p></li>
+      <li class="takeaway"><span class="takeaway-num">02</span><p>Use <code>Link</code> or <code>NavLink</code> for internal navigation — never <code>&lt;a href&gt;</code>.</p></li>
+      <li class="takeaway"><span class="takeaway-num">03</span><p><code>NavLink</code> adds the active style automatically when the URL matches its <code>to</code> prop.</p></li>
+      <li class="takeaway"><span class="takeaway-num">04</span><p><code>useParams()</code> reads URL parameters such as <code>:id</code> — always as strings.</p></li>
+      <li class="takeaway"><span class="takeaway-num">05</span><p><code>useNavigate()</code> moves from code: after a form submit, a login, or a back button.</p></li>
+      <li class="takeaway"><span class="takeaway-num">06</span><p>Nested routes plus <code>Outlet</code> give one shared layout: navbar, footer, sidebars.</p></li>
+    </ol>
+
+    <nav class="page-nav" aria-label="Related pages">
+      <a class="btn" href="portfolio/index.html">Portfolio SPA</a>
+      <a class="btn" href="../week13/task1.html">Week 13 — forms</a>
+      <a class="btn" href="../index.html">Course archive</a>
+    </nav>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Olimjonov Ziyodulloh · Student ID 202537557 · Web Programming K0126_002</p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@remix-run/router@1.23.0/dist/router.umd.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-router@6.30.1/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-router-dom@6.30.1/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script defer src="app.js?v=1"></script>
+</body>
+</html>
