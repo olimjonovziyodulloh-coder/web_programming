@@ -487,8 +487,12 @@
         });
       }
 
-      layoutThread();
-      updateThread();
+      function runLayout() { layoutThread(); updateThread(); }
+      if (document.readyState === "complete") {
+        runLayout();
+      } else {
+        window.addEventListener("load", runLayout);
+      }
       window.addEventListener("resize", function () { layoutThread(); updateThread(); });
       window.addEventListener("scroll", updateThread, { passive: true });
 
