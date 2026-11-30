@@ -81,11 +81,11 @@
       title: "Student Directory",
       status: "React",
       visual: "blue",
-      label: "Task 11-A · Components & props",
+      label: "Task · Components & props",
       summary:
         "One StudentProfileCard component, five props, three students. Adding a student is one more object in the array.",
       detail:
-        "Week 11 task. The point was to stop copy-pasting markup and let the data drive the UI. Built with Vite and deployed to GitHub Pages.",
+        "Task on components and props. The point was to stop copy-pasting markup and let the data drive the UI. Built with Vite and deployed to GitHub Pages.",
       tech: ["React", "Props", "Vite"],
       links: [
         {
@@ -103,11 +103,11 @@
       title: "Portfolio Gallery",
       status: "React",
       visual: "gold",
-      label: "Week 11 homework · Hooks",
+      label: "Homework · Hooks",
       summary:
         "Six real repositories in a searchable gallery with technology filters, a detail dialog and a remembered filter.",
       detail:
-        "Built as the Week 11 homework, then extended: useState for the filter, the search text and the selected project, useMemo for the visible list, useEffect to save the filter in localStorage, and useRef to focus the dialog close button.",
+        "Built as a homework project, then extended: useState for the filter, the search text and the selected project, useMemo for the visible list, useEffect to save the filter in localStorage, and useRef to focus the dialog close button.",
       tech: ["React", "Hooks", "localStorage"],
       links: [
         {
@@ -125,9 +125,9 @@
       title: "React Lab",
       status: "React",
       visual: "",
-      label: "Week 11 class exercises · 8 components",
+      label: "Class exercises · 8 components",
       summary:
-        "The eight Week 11 class exercises, each one a small component in its own file.",
+        "The eight class exercises, each one a small component in its own file.",
       detail:
         "Greeting, StudentCard, ProfileCard, NotificationList, Card, ProductCard, StudentList and ConditionalDemo on one page — props, children, lists with keys and conditional rendering, plus useState for the login toggle.",
       tech: ["React", "Hooks", "Components"],
@@ -149,9 +149,9 @@
       visual: "blue",
       label: "Course archive · GitHub Pages",
       summary:
-        "Every weekly exercise, report and project from the course, on one static site with a consistent theme.",
+        "Every exercise, report and project from the course, on one static site with a consistent theme.",
       detail:
-        "I add to it each week: themed task pages, the accessibility and performance audits, and links to every deployed project. Plain HTML, CSS and small amounts of JavaScript.",
+        "I add to it regularly: themed task pages, the accessibility and performance audits, and links to every deployed project. Plain HTML, CSS and small amounts of JavaScript.",
       tech: ["HTML", "CSS", "GitHub Pages"],
       links: [
         {
