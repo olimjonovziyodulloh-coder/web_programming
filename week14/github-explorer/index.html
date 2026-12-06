@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e0d0f">
+  <meta name="description" content="GitHub Repository Explorer — Week 14 practice challenge. Search any GitHub username, load their 10 most recently updated repositories, filter by language and open a repo on GitHub.">
+  <title>GitHub Repository Explorer · Week 14 · Olimjonov Ziyodulloh</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=optional"></noscript>
+
+  <link rel="stylesheet" href="explorer.css">
+</head>
+<body class="gx-page">
+  <a class="gx-skip" href="#main">Skip to main content</a>
+
+  <header class="gx-page-header">
+    <div class="gx-page-header-inner">
+      <a class="gx-page-brand" href="../../index.html">
+        <span class="gx-page-mark" aria-hidden="true">Z</span>
+        <span>
+          <strong>Olimjonov Ziyodulloh</strong>
+          <span>Web Programming · K0126_002</span>
+        </span>
+      </a>
+      <nav class="gx-page-nav" aria-label="Related pages">
+        <a href="../task1.html">Week 14 task</a>
+        <a href="../portfolio/">GitHub portfolio</a>
+        <a href="../../index.html">Course archive</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="gx-page-main" id="main">
+    <p class="gx-kicker">Week 14 · Practice Challenge · 30%</p>
+    <h1>GitHub Repository Explorer</h1>
+    <p class="gx-lead">
+      Type any GitHub username. The app calls
+      <code>api.github.com/users/{username}/repos?per_page=10&amp;sort=updated</code>,
+      shows a spinner while the request is in flight, lists the repositories, and explains a
+      404, a rate limit or a network failure instead of rendering an empty page.
+    </p>
+
+    <section class="gx-notes" aria-labelledby="gx-how">
+      <h2 id="gx-how">What this challenge demonstrates</h2>
+      <ul>
+        <li>A controlled text input plus a submit handler — no fetch on every keystroke.</li>
+        <li>The three-state fetch pattern: <code>loading</code>, <code>error</code> and <code>repos</code>.</li>
+        <li><code>res.ok</code> checked before parsing, so a 404 becomes a readable message.</li>
+        <li><code>AbortController</code> cancels the previous request when the username changes.</li>
+        <li>Repository cards show name, description, stars, language and the last update, and open the real repo on GitHub.</li>
+        <li><strong>Bonus:</strong> the language dropdown filters the loaded array with <code>.filter()</code>.</li>
+      </ul>
+    </section>
+
+    <div id="gx-root" data-gx-root data-default="olimjonovziyodulloh-coder" data-auto="1"></div>
+
+  </main>
+
+  <footer class="gx-page-footer">
+    <p>Olimjonov Ziyodulloh · Student ID 202537557 · Web Programming K0126_002 · Week 14</p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script defer src="explorer.js"></script>
+</body>
+</html>
