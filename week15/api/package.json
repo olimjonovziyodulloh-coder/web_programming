@@ -1,5 +1,5 @@
 {
-  "name": "week14-2-express-api",
+  "name": "week15-express-api",
   "version": "1.0.0",
   "private": true,
   "description": "Express 5 REST API starter for the Week 14.2 / Week 15 Monday lecture: CRUD, middleware, errors, CORS.",

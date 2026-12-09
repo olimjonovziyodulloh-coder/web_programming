@@ -667,7 +667,7 @@
     note.appendChild(
       document.createTextNode("Simulation of the Express 5 starter in ")
     );
-    note.appendChild(el("code", null, "week14.2/api"));
+    note.appendChild(el("code", null, "week15/api"));
     note.appendChild(
       document.createTextNode(
         ". Real Express also adds Date, ETag and Content-Length headers."

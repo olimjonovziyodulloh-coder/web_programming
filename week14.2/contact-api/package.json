@@ -1,0 +1,12 @@
+{
+  "name": "week14-2-contact-api",
+  "version": "1.0.0",
+  "description": "Week 14.2 personal-page endpoint: a zero-dependency Node contact form API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["node", "http", "contact-form", "week14.2"],
+  "author": "Olimjonov Ziyodulloh",
+  "license": "MIT"
+}

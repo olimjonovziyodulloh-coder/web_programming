@@ -9,7 +9,7 @@ This folder is the **real server**. The GitHub Pages task page also includes a b
 Requires **Node 18 or newer** (Express 5 requirement).
 
 ```bash
-cd week14.2/api
+cd week15/api
 npm install
 npm start
 # API on http://localhost:3000
@@ -146,7 +146,7 @@ Order matters: `express.json()` must be registered **before** any route that rea
 ## Deploying the API
 
 1. Push this folder to GitHub.
-2. Create a Render/Railway web service with **root directory** `week14.2/api` (or the api folder in its own repo).
+2. Create a Render/Railway web service with **root directory** `week15/api` (or the api folder in its own repo).
 3. Build command: `npm install`; start command: `npm start`.
 4. Set `CORS_ORIGIN` to the deployed frontend URL and `API_TOKEN` to a real secret.
 5. Confirm `GET /api/health` on the live URL.

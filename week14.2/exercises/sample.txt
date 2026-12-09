@@ -1,0 +1,1 @@
+Node.js can read files while the rest of the program keeps running.

@@ -1,0 +1,11 @@
+{
+  "name": "week14-2-grade-calculator",
+  "version": "1.0.0",
+  "description": "Week 14.2 practice challenge: a Node.js CLI that turns students.json into a graded report",
+  "main": "grades.js",
+  "scripts": {
+    "start": "node grades.js"
+  },
+  "author": "Olimjonov Ziyodulloh",
+  "license": "MIT"
+}

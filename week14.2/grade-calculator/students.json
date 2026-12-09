@@ -1,0 +1,7 @@
+[
+  { "name": "Alice Kim", "scores": [94, 88, 91] },
+  { "name": "Ben Lee", "scores": [79, 84, 81] },
+  { "name": "Cara Park", "scores": [73, 69, 76] },
+  { "name": "Dane Choi", "scores": [62, 66, 59] },
+  { "name": "Elena Han", "scores": [48, 55, 61] }
+]

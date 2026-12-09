@@ -1,0 +1,10 @@
+{
+  "course": "Web Programming K0126_002",
+  "week": "14.2",
+  "topic": "Introduction to Node.js",
+  "server": "node-lab",
+  "version": "1.0.0",
+  "routes": ["/", "/time", "/data"],
+  "author": "Olimjonov Ziyodulloh",
+  "studentId": "202537557"
+}

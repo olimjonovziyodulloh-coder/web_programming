@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0e0d0f">
-  <meta name="description" content="Week 14.2: Express.js and REST APIs — routing, CRUD, req and res, middleware order, errors, CORS, API design, eight quiz answers, four exercises, a runnable Express 5 starter and a browser API playground.">
-  <title>Week 14.2: Express.js &amp; REST APIs</title>
+  <meta name="description" content="Week 14.2: Introduction to Node.js — the runtime and event loop, CommonJS and ES modules, fs, path, http, npm and dotenv, a runnable HTTP server lab, a grade-calculator CLI, exercises 1–4, the personal-page update and eight quiz answers.">
+  <title>Week 14.2: Introduction to Node.js</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="icon" href="data:,">
@@ -13,11 +13,10 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=optional" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=optional"></noscript>
 
-  <link rel="preload" as="script" href="playground/simulator.js">
-  <link rel="stylesheet" href="playground/playground.css">
+  <link rel="stylesheet" href="demos.css">
 
   <style>
-:root{
+    :root{
       --bg:#0e0d0f; --panel:#161416; --panel-hi:#1d1a1c; --line:#2e2729;
       --crimson:#9c2b2b; --crimson-deep:#5e1c1f;
       --gold:#b8924f; --gold-soft:#8d7240; --gold-light:#d9b877;
@@ -43,7 +42,7 @@
     .header-content{max-width:1000px;margin:0 auto;position:relative;z-index:1}
     .kicker{color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:14px;letter-spacing:2px;text-transform:uppercase}
     h1{margin-top:10px;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:clamp(38px,7vw,68px);line-height:1;font-weight:700;letter-spacing:1px;color:#efe9e1}
-    .subtitle{margin-top:18px;max-width:660px;color:#a8a29b;font-size:15px}
+    .subtitle{margin-top:18px;max-width:680px;color:#a8a29b;font-size:15px}
     .subtitle code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.9em}
     .student{display:inline-block;margin-top:26px;padding:12px 18px 12px 16px;border-style:solid;border-width:0 0 0 3px;border-image:linear-gradient(var(--crimson),var(--blue)) 1;background:linear-gradient(90deg,rgba(156,43,43,0.18),transparent)}
     .student-name{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:0.5px;color:#f0e6d6;line-height:1.2}
@@ -55,22 +54,23 @@
     main{max-width:1000px;margin:0 auto;padding:44px 24px 64px}
     .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
     .section-heading h2{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:0.5px}
-    .section-heading p{color:var(--muted);font-size:13px}
+    .section-heading p{color:#a8a29b;font-size:13px;text-align:right}
     .section-heading-spaced{margin-top:44px}
     .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px 16px;margin-bottom:20px;color:#c7c0b8;font-size:0.94rem}
+    .note strong{color:#efe9e1}
     code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.88em;overflow-wrap:anywhere}
     .exercise-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:16px;align-items:start}
-    .exercise-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson);padding:18px 20px 18px}
+    .exercise-card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson);padding:18px 20px}
     .exercise-card:nth-child(even){border-left-color:var(--blue)}
     .exercise-card::after{content:"";position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-right:2px solid var(--gold-soft);border-bottom:2px solid var(--gold-soft);pointer-events:none;transition:border-color 0.2s}
-    .exercise-card:nth-child(even)::after{border-color:var(--blue)}
     .exercise-card:hover::after{border-color:var(--gold)}
     .exercise-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
     .exercise-tag{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:3px 8px;background:var(--crimson-deep);border:1px solid var(--crimson);color:#ecd9c6;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.08em}
     .exercise-card:nth-child(even) .exercise-tag{background:var(--blue-deep);border-color:var(--blue)}
     .exercise-head h3{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:18px;line-height:1.2;letter-spacing:0.3px;color:#f0e6d6}
-    .exercise-desc{color:#a8a29b;font-size:0.88rem;margin-bottom:6px}
+    .exercise-desc{color:#b3ada6;font-size:0.88rem;margin-bottom:6px}
     .exercise-desc strong{color:#d8d2ca}
+    .exercise-card pre{margin-top:10px}
     .btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 16px;background:#241c1e;border:1px solid var(--line);color:var(--text);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.5px;cursor:pointer;text-decoration:none;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:background 0.2s,border-color 0.2s,color 0.2s}
     .btn:hover{border-color:var(--gold);color:var(--gold-light)}
     .btn-primary{background:var(--crimson-deep);border-color:var(--crimson);color:#f2e4d6}
@@ -80,22 +80,22 @@
     .check-list li{color:#d8d2ca;font-size:0.9rem;padding-left:20px;position:relative}
     .check-list li::before{content:"";position:absolute;left:2px;top:0.55em;width:7px;height:7px;border:1px solid var(--gold-soft);transform:rotate(45deg)}
     .code-disclosure{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
-    .code-disclosure summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
+    .code-disclosure summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:8px 0;min-height:32px}
     .code-disclosure summary:hover{color:var(--gold-light)}
-    .code-disclosure[open] summary{margin-bottom:6px}
+    .code-disclosure[open] summary{margin-bottom:4px}
     .answer{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
-    .answer summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}
+    .answer summary{cursor:pointer;color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:8px 0;min-height:32px}
     .answer summary:hover{color:var(--gold-light)}
-    .answer[open] summary{margin-bottom:10px}
-    .answer p{color:#a8a29b;font-size:0.87rem;margin-bottom:8px;overflow-wrap:anywhere}
+    .answer[open] summary{margin-bottom:6px}
+    .answer p{color:#b3ada6;font-size:0.87rem;margin-bottom:8px;overflow-wrap:anywhere}
     .answer p:last-child{margin-bottom:0}
     .answer pre{margin-top:8px}
     .answer strong{color:#e2dcd4}
     pre{margin:10px 0 0;padding:14px 16px;background:#09080a;border:1px solid var(--line);color:#ddd6cc;border-radius:4px;overflow-x:auto;font:0.76rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
     pre code{background:none;color:inherit;padding:0;font-size:inherit}
     footer{text-align:center;padding:28px 20px;border-top:1px solid var(--line);background:rgba(10,9,10,0.7)}
-    footer p{color:var(--muted);font-size:13px}
-    .takeaway-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:8px}
+    footer p{color:#a8a29b;font-size:13px}
+    .takeaway-grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:8px}
     .takeaway{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson)}
     .takeaway:nth-child(even){border-left-color:var(--blue)}
     .takeaway-num{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:22px;font-weight:700;line-height:1;color:var(--gold-soft)}
@@ -103,58 +103,48 @@
     .page-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
     .exercise-card--wide{grid-column:1/-1}
 
-    .demo--api{padding:0;background:none;border:0;border-radius:0}
-    .anatomy{display:grid;gap:8px;margin:10px 0 4px}
-    .anatomy-row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;padding:10px 14px;background:#1a1618;border:1px solid var(--line);border-left:2px solid var(--blue)}
-    .anatomy-row dt{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;color:var(--gold)}
-    .anatomy-row dd{font-size:0.88rem;color:#d8d2ca;overflow-wrap:anywhere}
-    .compare{width:100%;border-collapse:collapse;font-size:0.86rem;margin-top:10px}
-    .compare caption{text-align:left;color:#a8a29b;font-size:12.5px;padding-bottom:6px}
-    .compare th,.compare td{text-align:left;padding:7px 11px;border:1px solid var(--line)}
-    .compare th{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#d9b877;background:#1a1618}
-    .compare td{color:#c7c0b8}
-    .compare tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
-    .compare td code{white-space:nowrap}
-    .quiz-opts{list-style:lower-alpha;display:grid;gap:5px;margin:8px 0 0 20px;color:#c7c0b8;font-size:0.87rem}
+    .deliverable-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+    .deliverable{display:grid;gap:6px;align-content:start;padding:16px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--crimson)}
+    .deliverable:nth-child(even){border-top-color:var(--blue)}
+    .deliverable .weight{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--gold)}
+    .deliverable h3{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:17px;color:#f0e6d6;line-height:1.25}
+    .deliverable p{font-size:0.85rem;color:#a8a29b}
+    .deliverable a{font-size:12.5px;font-weight:500}
+
+    .two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:10px}
+    .col-card{padding:12px 14px;background:#1a1618;border:1px solid var(--line);border-left:2px solid var(--blue)}
+    .col-card h4{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+    .col-card ul{list-style:none;display:grid;gap:3px}
+    .col-card li{font-size:0.86rem;color:#c7c0b8;padding-left:14px;position:relative}
+    .col-card li::before{content:"·";position:absolute;left:2px;color:var(--gold-soft)}
+
+    .lab-steps{list-style:none;counter-reset:step;display:grid;gap:8px;margin-top:8px}
+    .lab-steps li{counter-increment:step;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:0.88rem;color:#c7c0b8}
+    .lab-steps li::before{content:counter(step);display:inline-grid;place-items:center;width:24px;height:24px;background:var(--blue-deep);border:1px solid var(--blue);color:#c9d6ef;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700}
+    .lab-steps b{color:#e8e2da}
+
+    .file-tree{color:#b9c9d6}
+    .file-tree .dim{color:#8f9aa2}
+    .req-list{list-style:none;display:grid;gap:6px;margin-top:8px}
+    .req-list li{position:relative;padding-left:24px;color:#d8d2ca;font-size:0.89rem}
+    .req-list li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--gold);font-weight:700}
+    .quiz-opts{list-style:lower-alpha;display:grid;gap:4px;margin:8px 0 0 20px;color:#c7c0b8;font-size:0.87rem}
     .quiz-opts li{padding-left:4px}
     .quiz-opts li::marker{color:var(--gold-soft);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:700}
     .quiz-opts code{font-size:0.9em}
-    .pipeline{list-style:none;display:grid;gap:6px;margin:10px 0 4px}
-    .pipeline li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:8px 12px;background:#1a1618;border:1px solid var(--line);font-size:0.88rem;color:#c7c0b8}
-    .pipeline b{display:block;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:14px;font-weight:700;color:#e8e2da;letter-spacing:0.03em}
-    .pipe-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--blue-deep);border:1px solid var(--blue);color:#c9d6ef;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700}
-    .file-tree{color:#b9c9d6}
-    .file-tree .dim{color:#7f8a92}
-    .req-list{list-style:none;display:grid;gap:5px;margin:10px 0 4px}
-    .req-list li{padding-left:22px;position:relative;color:#d8d2ca;font-size:0.89rem}
-    .req-list li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--gold);font-weight:700}
-    .mini-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
-    .mini-meta span{display:inline-flex;align-items:center;gap:6px}
-    .mini-meta b{color:#d8d2ca;font-weight:500}
-    .idea-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-    .idea{padding:4px 10px;background:#241c1e;border:1px solid var(--line);border-left:2px solid var(--blue);color:#d8d2ca;font-size:12.5px}
+    .eyebrow{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)}
 
     @media (max-width:600px){
       body > header{padding:18px 18px 40px}
       .header-top{margin-bottom:28px;flex-direction:column;align-items:flex-start;gap:4px}
       .web{width:200px;height:200px} .reactor{width:280px;height:280px;right:-90px;opacity:0.16}
-      main{padding:28px 14px 40px} .section-heading{flex-direction:column;align-items:flex-start;gap:2px}
+      main{padding:28px 14px 40px}
+      .section-heading{flex-direction:column;align-items:flex-start;gap:2px}
+      .section-heading p{text-align:left}
       .exercise-grid{grid-template-columns:minmax(0,1fr)}
       .exercise-card{padding:16px 14px}
       pre{font-size:0.72rem;padding:12px}
       .takeaway-grid{grid-template-columns:1fr}
-      .anatomy-row{grid-template-columns:1fr}
-      .compare{display:block;width:100%;border:0}
-      .compare caption{display:block;width:100%;text-align:left}
-      .compare thead{position:absolute;left:-9999px}
-      .compare tbody{display:grid;gap:8px}
-      .compare tr{display:grid;gap:2px;padding:8px 10px;background:#1a1618;border:1px solid var(--line)}
-      .compare td{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;padding:2px 0;border:0;background:none !important;font-size:0.82rem;overflow-wrap:anywhere}
-      .compare td::before{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold)}
-      .compare td:nth-child(1)::before{content:"Avoid"}
-      .compare td:nth-child(2)::before{content:"Prefer"}
-      .compare td:nth-child(3)::before{content:"Why"}
-      .compare td code{white-space:normal;overflow-wrap:anywhere}
     }
     @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reactor .ring-slow{animation:none}*,*::before,*::after{transition:none !important}}
   </style>
@@ -186,12 +176,12 @@
     </div>
 
     <div class="header-content">
-      <p class="kicker">Web Programming · K0126_002 · Week 15 Monday deck</p>
-      <h1>Express.js &amp; REST APIs</h1>
+      <p class="kicker">Web Programming · K0126_002 · Week 14 Friday deck</p>
+      <h1>Introduction to Node.js</h1>
       <p class="subtitle">
-        Building web servers the fast way: routing and CRUD, the request and response objects,
-        middleware order, error handling, CORS and REST design — plus a runnable Express 5
-        starter and a playground you can drive in the browser.
+        Server-side JavaScript: the V8 + libuv runtime, the event loop, CommonJS and ES
+        modules, the built-in <code>fs</code>, <code>path</code> and <code>http</code> modules,
+        npm and dotenv — then a real HTTP server, a grade-calculator CLI and four exercises.
       </p>
 
       <div class="student">
@@ -200,765 +190,811 @@
       </div>
 
       <ul class="topics">
-        <li>Express 5</li>
-        <li>Routing &amp; CRUD</li>
-        <li>req / res</li>
-        <li>Middleware</li>
-        <li>Errors &amp; CORS</li>
-        <li>REST design</li>
-        <li>Capstone</li>
+        <li>Node.js runtime</li>
+        <li>Event loop</li>
+        <li>CommonJS &amp; ESM</li>
+        <li>fs · path · http</li>
+        <li>npm &amp; SemVer</li>
+        <li>dotenv</li>
+        <li>Lab &amp; challenge</li>
       </ul>
     </div>
   </header>
 
   <main id="main">
     <p class="note">
-      This page is the Week 14.2 deliverable for the <em>Express.js &amp; REST APIs</em> deck
-      (Week 15, Monday). It has four parts: the lecture rebuilt as reference cards, eight quiz
-      answers, the four study-guide exercises, and a working REST API. The API is a real
-      Express 5 server in <code>week14.2/api</code>; because GitHub Pages cannot run Node, the
-      embedded playground below simulates the same routes in the browser.
+      This page is the Week 14.2 deliverable for the <em>Introduction to Node.js</em> deck
+      (Week 14, Friday). The brief has four graded parts, <strong>25% each</strong>: the
+      Node.js server lab, the Practice Challenge, Practice Exercises 1–4, and a personal-page
+      update. All the code is real and runnable in <code>week14.2/</code>; because GitHub Pages
+      cannot start a Node process, the live panels below simulate the scripts in the browser.
     </p>
 
-    <!-- ============ Lecture notes ============ -->
+    <!-- ================= Deliverables ================= -->
     <div class="section-heading">
-      <h2>Lecture notes — routing to REST design</h2>
-      <p>Deck pp. 2–46</p>
+      <h2>The four deliverables</h2>
+      <p>Deck p. 45 · 25% each</p>
+    </div>
+
+    <div class="deliverable-grid">
+      <article class="deliverable">
+        <span class="weight">01 · 25%</span>
+        <h3>Simple Node.js server</h3>
+        <p>A server built with the <code>http</code> module, routes for <code>/</code> and
+        <code>/time</code>, a 404 branch, a <code>start</code> script and <code>PORT</code>
+        from <code>.env</code>. Bonus: <code>GET /data</code> reads a JSON file with
+        <code>fs</code>.</p>
+        <a href="#lab">Open the lab →</a>
+      </article>
+      <article class="deliverable">
+        <span class="weight">02 · 25%</span>
+        <h3>Practice Challenge</h3>
+        <p>A grade-calculator CLI: read <code>students.json</code>, average each student,
+        assign a letter grade, write <code>grades.json</code> and print a formatted table with
+        clear errors for bad input.</p>
+        <a href="#challenge">Open the challenge →</a>
+      </article>
+      <article class="deliverable">
+        <span class="weight">03 · 25%</span>
+        <h3>Practice Exercises 1–4</h3>
+        <p>Sync vs async reads, <code>module.exports</code> vs <code>exports</code>, listing
+        files with sizes, and why <code>node_modules</code> belongs in
+        <code>.gitignore</code>.</p>
+        <a href="#exercises">Open the exercises →</a>
+      </article>
+      <article class="deliverable">
+        <span class="weight">04 · 25%</span>
+        <h3>Personal page update</h3>
+        <p>A Node.js section for the coursework portfolio: what runs on the server, the lab
+        link, and a contact-form flow that posts to a Node endpoint.</p>
+        <a href="#personal">Open the update →</a>
+      </article>
+    </div>
+
+    <!-- ================= Lecture notes ================= -->
+    <div class="section-heading section-heading-spaced">
+      <h2>Lecture notes — browser to server</h2>
+      <p>Deck pp. 2–44</p>
     </div>
 
     <div class="exercise-grid">
-      <article class="exercise-card" id="setup">
-        <header class="exercise-head"><span class="exercise-tag">M1</span><h3>Hello Express</h3></header>
+      <article class="exercise-card" id="runtime">
+        <header class="exercise-head"><span class="exercise-tag">M1</span><h3>What Node.js is</h3></header>
         <p class="exercise-desc">
-          Express wraps Node's <code>http</code> module with routing, middleware, JSON parsing
-          and error handling. <code>npm install express</code> now installs Express 5, the
-          <code>latest</code> tag since March 2025; version 4 is in maintenance.
+          Node.js is a <strong>runtime</strong>, not a language: Chrome's V8 compiles the
+          JavaScript, libuv supplies the event loop and async I/O, and the operating system
+          supplies files and sockets. Created by Ryan Dahl in 2009, now maintained by the
+          OpenJS Foundation.
         </p>
-        <ul class="check-list">
-          <li><code>app.use(express.json())</code> parses JSON request bodies</li>
-          <li><code>app.get(path, handler)</code> maps method + path to a function</li>
-          <li><code>app.listen(PORT)</code> starts the server</li>
-          <li>No matching route → Express answers <code>404 Cannot GET /x</code></li>
-        </ul>
+        <div class="two-col">
+          <div class="col-card">
+            <h4>Browser JavaScript</h4>
+            <ul>
+              <li>window, document, DOM</li>
+              <li>localStorage, alert</li>
+              <li>no file-system access</li>
+              <li>sandboxed page</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <h4>Node.js</h4>
+            <ul>
+              <li>no window, no DOM</li>
+              <li>fs, path, http modules</li>
+              <li>full file-system access</li>
+              <li>servers, CLIs, build tools</li>
+            </ul>
+          </div>
+        </div>
         <details class="code-disclosure">
-          <summary>View the minimal server</summary>
-          <pre><code>const express = require('express');
-const app = express();
+          <summary>View a first script</summary>
+          <pre><code>// hello.js  ->  node hello.js foo bar
+console.log('Hello from Node.js!');
 
-app.use(express.json());
+const args = process.argv.slice(2);   // [ 'foo', 'bar' ]
+const PORT = process.env.PORT || 3000;
 
-app.get('/', (req, res) =&gt; {
-  res.send('Hello from Express!');
-});
-
-app.get('/api/status', (req, res) =&gt; {
-  res.json({ status: 'ok', uptime: process.uptime() });
-});
-
-app.listen(3000, () =&gt; {
-  console.log('Server on http://localhost:3000');
-});</code></pre>
+console.log('Node', process.version);
+console.log('Folder', process.cwd());
+console.log('This file', __filename);</code></pre>
         </details>
       </article>
 
-      <article class="exercise-card" id="crud">
-        <header class="exercise-head"><span class="exercise-tag">M2</span><h3>CRUD routes and status codes</h3></header>
+      <article class="exercise-card" id="event-loop">
+        <header class="exercise-head"><span class="exercise-tag">M2</span><h3>Event loop and async</h3></header>
         <p class="exercise-desc">
-          One resource, five operations. The method says what happens; the status code says
-          whether it worked. <code>PUT</code> replaces the whole object,
-          <code>PATCH</code> merges the fields you send.
+          One thread runs JavaScript; file and network work happens in the background and
+          comes back as callbacks. That is why a Node server handles many connections without
+          a thread per request — and why a synchronous call freezes <em>everything</em>.
         </p>
         <ul class="check-list">
-          <li><code>GET</code> reads, <code>POST</code> creates, <code>PUT</code>/<code>PATCH</code> update, <code>DELETE</code> removes</li>
-          <li><code>201</code> returns the created object; <code>204</code> returns no body</li>
-          <li><code>400</code> invalid input, <code>404</code> missing resource, <code>500</code> server failure</li>
-          <li>Coerce <code>req.params.id</code> with <code>+id</code> before comparing numbers</li>
+          <li>Order: sync code → <code>process.nextTick</code> → promise microtasks → timers</li>
+          <li>Use <code>async</code>/<code>await</code> with <code>try</code>/<code>catch</code></li>
+          <li>Unhandled rejection = the process exits (Node 15+)</li>
+          <li><code>Promise.all</code> runs independent reads in parallel</li>
         </ul>
         <details class="code-disclosure">
-          <summary>View the CRUD handlers</summary>
-          <pre><code>app.get('/api/users', (req, res) =&gt; {
-  res.json(users);
-});
+          <summary>View the output-order example</summary>
+          <pre><code>console.log('A');
+setTimeout(() =&gt; console.log('B'), 0);
+Promise.resolve().then(() =&gt; console.log('C'));
+process.nextTick(() =&gt; console.log('D'));
+console.log('E');
 
-app.get('/api/users/:id', (req, res) =&gt; {
-  const user = users.find(u =&gt; u.id === +req.params.id);
-  if (!user) return res.status(404).json({ error: 'Not found' });
-  res.json(user);
-});
-
-app.post('/api/users', (req, res) =&gt; {
-  const user = { id: Date.now(), ...req.body };
-  users.push(user);
-  res.status(201).json(user);
-});
-
-app.put('/api/users/:id', (req, res) =&gt; {
-  const idx = users.findIndex(u =&gt; u.id === +req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Not found' });
-  users[idx] = { id: +req.params.id, ...req.body };
-  res.json(users[idx]);
-});
-
-app.patch('/api/users/:id', (req, res) =&gt; {
-  const user = users.find(u =&gt; u.id === +req.params.id);
-  if (!user) return res.status(404).json({ error: 'Not found' });
-  Object.assign(user, req.body);
-  res.json(user);
-});
-
-app.delete('/api/users/:id', (req, res) =&gt; {
-  users = users.filter(u =&gt; u.id !== +req.params.id);
-  res.status(204).send();
-});</code></pre>
+// A E D C B
+// sync   nextTick  promise  timer</code></pre>
         </details>
       </article>
 
-      <article class="exercise-card exercise-card--wide" id="req-res">
-        <header class="exercise-head"><span class="exercise-tag">M3</span><h3>The request and response objects</h3></header>
+      <article class="exercise-card" id="modules">
+        <header class="exercise-head"><span class="exercise-tag">M3</span><h3>CommonJS and ES modules</h3></header>
         <p class="exercise-desc">
-          Every handler receives <code>(req, res)</code>. <code>req</code> is what the client
-          sent; <code>res</code> is how you answer. Route parameters and query values are
-          <strong>always strings</strong>, so convert them when you compare numbers.
+          <code>require()</code> returns <code>module.exports</code>. Destructure to pick one
+          function; never reassign <code>exports</code>. ES modules use
+          <code>import</code>/<code>export</code> and need <code>"type": "module"</code> or an
+          <code>.mjs</code> file — <code>require</code> is undefined there.
         </p>
-        <dl class="anatomy">
-          <div class="anatomy-row"><dt>req.params</dt><dd><code>/api/products/:id</code> → <code>{ id: "42" }</code></dd></div>
-          <div class="anatomy-row"><dt>req.query</dt><dd><code>?q=shoes&amp;page=2</code> → <code>{ q: "shoes", page: "2" }</code></dd></div>
-          <div class="anatomy-row"><dt>req.body</dt><dd>The parsed JSON body — only when <code>express.json()</code> ran first</dd></div>
-          <div class="anatomy-row"><dt>req.headers</dt><dd><code>content-type</code>, <code>authorization</code>, <code>host</code>, …</dd></div>
-          <div class="anatomy-row"><dt>res.json(obj)</dt><dd>Sends JSON and sets <code>Content-Type: application/json</code></dd></div>
-          <div class="anatomy-row"><dt>res.status(code)</dt><dd>Sets the status; chain it: <code>res.status(201).json(user)</code></dd></div>
-          <div class="anatomy-row"><dt>res.sendStatus(code)</dt><dd>Status plus its default text body, e.g. <code>404 → "Not Found"</code></dd></div>
-          <div class="anatomy-row"><dt>res.redirect(url)</dt><dd><code>302</code> with a <code>Location</code> header</dd></div>
-        </dl>
-        <p class="note" style="margin:10px 0 0">
-          Always end the response on every code path. A handler that only logs leaves the
-          client waiting until it times out — and holds the connection open.
-        </p>
+        <ul class="check-list">
+          <li><code>const { add } = require('./math')</code> — correct</li>
+          <li><code>const add = require('./math')</code> — the whole object</li>
+          <li><code>exports.add = fn</code> works; <code>exports = fn</code> exports nothing</li>
+          <li>Do not mix CommonJS and ESM in one file</li>
+        </ul>
         <details class="code-disclosure">
-          <summary>View params and query parsing</summary>
-          <pre><code>app.get('/api/products/:id', (req, res) =&gt; {
-  const id = req.params.id;         // "42" — a string
-  const numId = parseInt(id, 10);   // 42
-  res.json({ id: numId });
-});
+          <summary>View both module systems</summary>
+          <pre><code>// math.js — CommonJS
+function add(a, b) { return a + b; }
+module.exports = { add };
 
-app.get('/api/search', (req, res) =&gt; {
-  const { q = '', page = 1, limit = 10 } = req.query;
+// app.js — CommonJS
+const { add } = require('./math');
+console.log(add(3, 4));   // 7
 
-  // GET /api/search?q=shoes&amp;page=2&amp;limit=5
-  res.json({ query: q, page: +page, limit: +limit });
-});</code></pre>
+// ES modules (package.json: "type": "module")
+export function add(a, b) { return a + b; }
+import { add } from './math.js';</code></pre>
         </details>
       </article>
 
-      <article class="exercise-card" id="middleware">
-        <header class="exercise-head"><span class="exercise-tag">M4</span><h3>Middleware and order</h3></header>
+      <article class="exercise-card" id="builtins">
+        <header class="exercise-head"><span class="exercise-tag">M4</span><h3>fs, paths and the http server</h3></header>
         <p class="exercise-desc">
-          Middleware is <code>(req, res, next)</code>. It runs top to bottom; calling
-          <code>next()</code> hands control on, and sending a response ends the chain. Forgetting
-          <code>next()</code> is the classic hang.
+          <code>fs.readFileSync</code> blocks; <code>fs.readFile</code> and
+          <code>fs/promises</code> do not. <code>path.join</code> builds OS-safe paths.
+          <code>http.createServer</code> gives you one function per request — you write every
+          route check yourself.
         </p>
         <ul class="check-list">
-          <li><code>app.use(fn)</code> runs for every route</li>
-          <li><code>app.use('/api', fn)</code> runs only under that prefix</li>
-          <li>A guard must be registered <strong>before</strong> the route it protects</li>
-          <li>Global order: CORS → JSON parser → logger → routes → 404 → error handler</li>
+          <li><code>writeFile</code> overwrites, <code>appendFile</code> adds</li>
+          <li><code>res.writeHead()</code> runs once per branch</li>
+          <li>Calling it twice throws <code>ERR_HTTP_HEADERS_SENT</code></li>
+          <li>Compare <code>new URL(req.url, base).pathname</code>, not <code>req.url</code></li>
         </ul>
         <details class="code-disclosure">
-          <summary>View the logger and the guard</summary>
-          <pre><code>function logger(req, res, next) {
-  const start = Date.now();
-  console.log(`${req.method} ${req.url}`);
+          <summary>View the http server pattern</summary>
+          <pre><code>const http = require('node:http');
 
-  res.on('finish', () =&gt; {
-    console.log(`-&gt; ${res.statusCode} [${Date.now() - start}ms]`);
-  });
+const server = http.createServer((req, res) =&gt; {
+  const { pathname } = new URL(req.url, `http://${req.headers.host}`);
 
-  next(); // without this the request hangs
-}
-
-function requireAuth(req, res, next) {
-  const token = req.headers.authorization;
-  if (!token) return res.status(401).json({ error: 'Unauthorized' });
-
-  // verify the token here...
-  next();
-}
-
-app.get('/api/profile', requireAuth, (req, res) =&gt; {
-  res.json({ user: 'Alice' });
-});</code></pre>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="errors">
-        <header class="exercise-head"><span class="exercise-tag">M5</span><h3>Errors, Express 5 and CORS</h3></header>
-        <p class="exercise-desc">
-          Express ends the pipeline with two nets: a 404 handler for unmatched routes and a
-          four-parameter error handler. Express 5 forwards rejected promises to it
-          automatically; Express 4 would leave the rejection unhandled.
-        </p>
-        <ul class="check-list">
-          <li><code>next(err)</code> or a thrown error reaches the error handler</li>
-          <li>A 404 handler goes after all routes, before the error handler</li>
-          <li><code>cors()</code> answers the <code>OPTIONS</code> preflight with 204 and the Allow headers</li>
-          <li>Manual headers without <code>Allow-Methods</code> fail the preflight</li>
-        </ul>
-        <details class="code-disclosure">
-          <summary>View error handling and CORS</summary>
-          <pre><code>app.get('/api/data', async (req, res, next) =&gt; {
-  try {
-    const data = await fetchFromDB();
-    res.json(data);
-  } catch (err) {
-    next(err);
+  if (req.method === 'GET' &amp;&amp; pathname === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Welcome');
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Not Found');
   }
 });
 
-// after every route
-app.use((req, res) =&gt; {
-  res.status(404).json({ error: 'Route not found' });
-});
-
-// four parameters mark the error handler
-app.use((err, req, res, next) =&gt; {
-  console.error(err.message);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal Server Error'
-  });
-});
-
-// Express 5: an async rejection lands here by itself.
-// Express 4: unhandled rejection, and Node exits.</code></pre>
+server.listen(3000);</code></pre>
         </details>
       </article>
 
-      <article class="exercise-card exercise-card--wide" id="design">
-        <header class="exercise-head"><span class="exercise-tag">M6</span><h3>REST design and deployment</h3></header>
+      <article class="exercise-card" id="npm">
+        <header class="exercise-head"><span class="exercise-tag">M5</span><h3>npm, scripts and SemVer</h3></header>
         <p class="exercise-desc">
-          URLs name <strong>resources</strong> (plural nouns); the method names the action.
-          Keep responses predictable and version the API when it will live beyond the course.
+          <code>npm init -y</code> writes <code>package.json</code>;
+          <code>npm install</code> recreates <code>node_modules</code> from it;
+          <code>npm run &lt;script&gt;</code> runs entries in <code>scripts</code>.
+          <code>^5.1.0</code> means <code>&gt;=5.1.0 &lt;6.0.0</code>, and
+          <code>~5.1.0</code> means <code>&gt;=5.1.0 &lt;5.2.0</code>.
         </p>
-        <table class="compare">
-          <caption>Deck p. 35 — avoid this, prefer that</caption>
-          <thead>
-            <tr><th scope="col">Avoid</th><th scope="col">Prefer</th><th scope="col">Why</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>/api/getUsers</code></td><td><code>/api/users</code></td><td>Nouns, not verbs</td></tr>
-            <tr><td><code>/api/user</code></td><td><code>/api/users</code></td><td>Plural collection names</td></tr>
-            <tr><td><code>/api/users/5/getPosts</code></td><td><code>/api/users/5/posts</code></td><td>Nest related resources</td></tr>
-            <tr><td><code>POST /api/users/5</code></td><td><code>POST /api/users</code></td><td>Create in the collection</td></tr>
-            <tr><td><code>/api/users</code></td><td><code>/api/v1/users</code></td><td>Version the API</td></tr>
-            <tr><td><code>{ "ok": true }</code> then <code>{ "error": "x" }</code></td><td>One response shape</td><td>Predictable clients</td></tr>
-          </tbody>
-        </table>
-        <p class="exercise-desc" style="margin-top:12px">
-          A list should paginate: <code>{ data: [], page: 1, total: 100 }</code>. On deploy, read
-          <code>PORT</code> from the host, put secrets in the dashboard (never in git), allow the
-          real frontend origin, point React at the live URL with <code>VITE_API_URL</code>, and
-          keep <code>GET /api/health</code> for health checks.
-        </p>
-        <details class="code-disclosure">
-          <summary>View the production CORS setup</summary>
-          <pre><code>const cors = require('cors');
-
-// Development: allow everything.
-app.use(cors());
-
-// Production: allow only the deployed frontend.
-app.use(cors({
-  origin: 'https://myapp.vercel.app',
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  credentials: true
-}));</code></pre>
-        </details>
-      </article>
-    </div>
-
-    <!-- ============ Playground ============ -->
-    <div class="section-heading section-heading-spaced">
-      <h2>Live API playground</h2>
-      <p>Interactive · same routes as the starter</p>
-    </div>
-
-    <p class="note">
-      Pick a preset or edit the method, path and JSON body, then send. The response panel shows
-      the status, headers and body; the trace shows every middleware the request passed
-      through. This is a browser simulation of <code>week14.2/api</code> — GitHub Pages cannot
-      start Node. The real server is one command away.
-    </p>
-
-    <div class="exercise-grid">
-      <article class="exercise-card exercise-card--wide" id="playground">
-        <header class="exercise-head"><span class="exercise-tag">API</span><h3>Send a request</h3></header>
-        <div class="demo demo--api">
-          <div data-api-playground>
-            <noscript>
-              <p class="demo-fallback">
-                The playground needs JavaScript. Run the real API from
-                <code>week14.2/api</code> and follow the curl examples in its README.
-              </p>
-            </noscript>
-          </div>
-        </div>
-        <div class="btn-row" style="margin-top:14px">
-          <a class="btn btn-primary" href="playground/index.html">Open the full playground &rarr;</a>
-          <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/tree/main/week14.2/api">API source</a>
-          <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/blob/main/week14.2/api/README.md">README</a>
-        </div>
-      </article>
-    </div>
-
-    <!-- ============ API starter ============ -->
-    <div class="section-heading section-heading-spaced">
-      <h2>The Express 5 starter</h2>
-      <p>Runnable · <code>week14.2/api</code></p>
-    </div>
-
-    <div class="exercise-grid">
-      <article class="exercise-card" id="pipeline">
-        <header class="exercise-head"><span class="exercise-tag">SRC</span><h3>One request, end to end</h3></header>
-        <p class="exercise-desc">
-          <code>server.js</code> registers the pipeline in order. The two safety nets are last
-          because Express only reaches them after every route and middleware has passed.
-        </p>
-        <ol class="pipeline">
-          <li><span class="pipe-num">1</span><span><b>cors()</b>Allows the frontend origin and answers preflight</span></li>
-          <li><span class="pipe-num">2</span><span><b>express.json()</b>Turns the JSON body into <code>req.body</code></span></li>
-          <li><span class="pipe-num">3</span><span><b>logger()</b>Logs method and URL, then the final status</span></li>
-          <li><span class="pipe-num">4</span><span><b>Routers</b><code>/api/users</code> and <code>/api/posts</code></span></li>
-          <li><span class="pipe-num">5</span><span><b>notFound()</b>404 JSON when no route matches</span></li>
-          <li><span class="pipe-num">6</span><span><b>errorHandler()</b>500 (or <code>err.status</code>) with four parameters</span></li>
-        </ol>
-        <pre class="file-tree"><code>week14.2/api/
-├── server.js          <span class="dim"># app, middleware, listen</span>
-├── routes/
-│   ├── users.js       <span class="dim"># full CRUD</span>
-│   └── posts.js       <span class="dim"># second resource</span>
-├── middleware/
-│   ├── logger.js
-│   ├── require-auth.js
-│   └── errors.js      <span class="dim"># 404 + 4-param handler</span>
-├── data/store.js      <span class="dim"># in-memory data</span>
-├── package.json
-└── README.md          <span class="dim"># endpoint table + curl tests</span></code></pre>
-        <p class="mini-meta">
-          <span><b>Express</b> 5.3.0</span>
-          <span><b>cors</b> 2.8.6</span>
-          <span><b>Node</b> 18+</span>
-        </p>
-      </article>
-
-      <article class="exercise-card" id="run">
-        <header class="exercise-head"><span class="exercise-tag">RUN</span><h3>Start it and test it</h3></header>
-        <p class="exercise-desc">
-          The store is in memory, so a restart resets Alice and Bob. <code>npm run dev</code>
-          uses Node's watch mode for automatic restarts.
-        </p>
-        <pre><code>cd week14.2/api
-npm install
-npm start
-# API on http://localhost:3000
-
-curl http://localhost:3000/api/health
-curl http://localhost:3000/api/users
-
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Cara","email":"cara@example.com"}'
-
-curl -i -X DELETE http://localhost:3000/api/users/2
-curl -i http://localhost:3000/api/private \
-  -H "Authorization: Bearer demo-token"</code></pre>
-        <ul class="check-list" style="margin-top:12px">
-          <li><code>GET /api/users?limit=1</code> — query string in action</li>
-          <li><code>GET /api/private</code> — 401, then 200 with the token</li>
-          <li><code>GET /api/crash</code> — async throw becomes a 500 JSON response</li>
-          <li>Any unknown path — <code>404 { "error": "Route not found" }</code></li>
+        <ul class="check-list">
+          <li>Commit <code>package.json</code> and <code>package-lock.json</code></li>
+          <li>Never commit <code>node_modules/</code></li>
+          <li><code>start</code> is special: <code>npm start</code> works without <code>run</code></li>
+          <li>Use <code>node --watch server.js</code> for auto-restart</li>
         </ul>
-        <div class="btn-row" style="margin-top:14px">
-          <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/tree/main/week14.2/api">Browse the files</a>
-          <a class="btn" href="playground/index.html">Test without installing</a>
+        <details class="code-disclosure">
+          <summary>View package.json</summary>
+          <pre><code>{
+  "name": "node-lab",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  }
+}</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="dotenv">
+        <header class="exercise-head"><span class="exercise-tag">M6</span><h3>dotenv and secrets</h3></header>
+        <p class="exercise-desc">
+          Node does not read <code>.env</code> by itself. <code>require('dotenv').config()</code>
+          must run <strong>before</strong> anything reads <code>process.env</code>. The real
+          <code>.env</code> stays out of git; <code>.env.example</code> documents the keys.
+        </p>
+        <ul class="check-list">
+          <li><code>.env</code> → <code>.gitignore</code></li>
+          <li><code>.env.example</code> with placeholder values is committed</li>
+          <li><code>process.env.PORT || 3000</code> always has a fallback</li>
+          <li>Values in <code>.env</code> are plain text, not encrypted</li>
+        </ul>
+        <details class="code-disclosure">
+          <summary>View the setup</summary>
+          <pre><code>// .env  (never commit)
+PORT=3000
+
+// .env.example  (commit this)
+PORT=3000
+
+// server.js — first line
+require('dotenv').config();
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT);</code></pre>
+        </details>
+      </article>
+    </div>
+
+    <!-- ================= Lab ================= -->
+    <div class="section-heading section-heading-spaced" id="lab">
+      <h2>Lab — build the simple server</h2>
+      <p>Deck p. 45 · 25%</p>
+    </div>
+
+    <p class="note">
+      The server lives in <code>week14.2/node-lab/</code> and uses only <code>http</code>,
+      <code>fs</code>, <code>path</code> and <code>dotenv</code> — no framework. Click a route
+      below to see the exact status, headers and body that <code>server.js</code> produces.
+    </p>
+
+    <div class="exercise-grid">
+      <article class="exercise-card exercise-card--wide" id="lab-demo">
+        <header class="exercise-head"><span class="exercise-tag">LIVE</span><h3>Try the routes</h3></header>
+        <p class="exercise-desc">
+          Six requests, including the query-string case and the buggy version from deck page
+          31. The simulation mirrors <code>node-lab/server.js</code>.
+        </p>
+        <div data-node-server>
+          <noscript>
+            <p>The route preview needs JavaScript. Run the real server with
+            <code>cd week14.2/node-lab &amp;&amp; npm start</code>.</p>
+          </noscript>
+        </div>
+      </article>
+
+      <article class="exercise-card">
+        <header class="exercise-head"><span class="exercise-tag">STEP</span><h3>Seven steps</h3></header>
+        <ol class="lab-steps">
+          <li><span><b>Create the folder.</b> <code>mkdir node-lab &amp;&amp; cd node-lab</code></span></li>
+          <li><span><b>Init npm.</b> <code>npm init -y</code> writes <code>package.json</code>.</span></li>
+          <li><span><b>Write server.js.</b> <code>http.createServer((req, res) =&gt; …)</code>.</span></li>
+          <li><span><b>Add routes.</b> <code>/</code> returns Welcome, <code>/time</code> returns the clock, everything else 404.</span></li>
+          <li><span><b>Add the script.</b> <code>"start": "node server.js"</code>.</span></li>
+          <li><span><b>Load the port.</b> <code>npm install dotenv</code>, then <code>PORT=3000</code> in <code>.env</code>.</span></li>
+          <li><span><b>Bonus.</b> <code>GET /data</code> reads <code>data.json</code> with <code>fs.readFile</code>.</span></li>
+        </ol>
+      </article>
+
+      <article class="exercise-card">
+        <header class="exercise-head"><span class="exercise-tag">TREE</span><h3>What is in the folder</h3></header>
+        <pre class="file-tree"><code>week14.2/node-lab/
+├── server.js        <span class="dim"># http + fs + dotenv</span>
+├── data.json        <span class="dim"># served at /data</span>
+├── package.json     <span class="dim"># start script</span>
+├── package-lock.json
+├── .env.example     <span class="dim"># PORT=3000</span>
+├── .gitignore       <span class="dim"># node_modules/, .env</span>
+└── README.md        <span class="dim"># endpoints + curl tests</span></code></pre>
+        <p class="exercise-desc" style="margin-top:10px">
+          <strong>Run:</strong> <code>cd week14.2/node-lab &amp;&amp; npm install &amp;&amp; npm start</code>
+        </p>
+        <div class="btn-row" style="margin-top:12px">
+          <a class="btn btn-primary" href="node-lab/server.js">server.js</a>
+          <a class="btn" href="node-lab/README.md">README</a>
+        </div>
+      </article>
+
+      <article class="exercise-card exercise-card--wide" id="lab-code">
+        <header class="exercise-head"><span class="exercise-tag">SRC</span><h3>The server, in full</h3></header>
+        <p class="exercise-desc">
+          Two helpers keep each route to one line. The <code>/data</code> branch returns after
+          starting the async read, so it never falls through to the 404.
+        </p>
+        <pre><code>/**
+ * Week 14.2 — Lab: a simple Node.js server.
+ *
+ * Built with the built-in `http` module only (no Express):
+ *   GET /      -&gt; 200 &quot;Welcome to my Node.js server!&quot;
+ *   GET /time  -&gt; 200 { &quot;time&quot;: &quot;&lt;ISO timestamp&gt;&quot; }
+ *   GET /data  -&gt; 200 the contents of data.json (bonus, read with fs)
+ *   anything   -&gt; 404 &quot;Not Found&quot;
+ *
+ * The port comes from .env through dotenv, falling back to 3000.
+ * Run:  npm install &amp;&amp; npm start
+ */
+require(&#x27;dotenv&#x27;).config();
+
+const http = require(&#x27;node:http&#x27;);
+const fs = require(&#x27;node:fs&#x27;);
+const path = require(&#x27;node:path&#x27;);
+
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, &#x27;data.json&#x27;);
+
+/** Send plain text with an explicit status and content type. */
+function sendText(res, status, text) {
+  res.writeHead(status, { &#x27;Content-Type&#x27;: &#x27;text/plain; charset=utf-8&#x27; });
+  res.end(text);
+}
+
+/** Send JSON; the body is stringified once, here. */
+function sendJson(res, status, payload) {
+  res.writeHead(status, { &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27; });
+  res.end(JSON.stringify(payload));
+}
+
+const server = http.createServer((req, res) =&gt; {
+  // Parse the pathname, not req.url: req.url keeps the query string,
+  // so &quot;/time?x=1&quot; would otherwise miss the route and fall into the 404.
+  const { pathname } = new URL(req.url, `http://${req.headers.host || &#x27;localhost&#x27;}`);
+
+  if (req.method === &#x27;GET&#x27; &amp;&amp; pathname === &#x27;/&#x27;) {
+    return sendText(res, 200, &#x27;Welcome to my Node.js server!&#x27;);
+  }
+
+  if (req.method === &#x27;GET&#x27; &amp;&amp; pathname === &#x27;/time&#x27;) {
+    return sendJson(res, 200, { time: new Date().toISOString() });
+  }
+
+  // Bonus route: read a JSON file with fs and send it back.
+  if (req.method === &#x27;GET&#x27; &amp;&amp; pathname === &#x27;/data&#x27;) {
+    fs.readFile(DATA_FILE, &#x27;utf8&#x27;, (err, raw) =&gt; {
+      if (err) {
+        return sendJson(res, 500, { error: &#x27;Could not read data.json&#x27; });
+      }
+      try {
+        return sendJson(res, 200, JSON.parse(raw));
+      } catch {
+        return sendJson(res, 500, { error: &#x27;data.json is not valid JSON&#x27; });
+      }
+    });
+    return; // the callback answers later — do not fall through
+  }
+
+  // Every other path gets a 404. writeHead runs exactly once per branch,
+  // which is what keeps this from throwing ERR_HTTP_HEADERS_SENT.
+  sendText(res, 404, &#x27;Not Found&#x27;);
+});
+
+server.listen(PORT, () =&gt; {
+  console.log(`Server running at http://localhost:${PORT}`);
+  console.log(`  GET /      GET /time      GET /data`);
+});</code></pre>
+        <p class="exercise-desc" style="margin-top:12px"><strong>Check it:</strong></p>
+        <pre><code>curl -i http://localhost:3000/
+curl -i http://localhost:3000/time
+curl -i http://localhost:3000/data
+curl -i http://localhost:3000/nope     # 404 Not Found</code></pre>
+      </article>
+    </div>
+
+    <!-- ================= Challenge ================= -->
+    <div class="section-heading section-heading-spaced" id="challenge">
+      <h2>Practice Challenge — grade calculator</h2>
+      <p>Deck p. 45 · 25%</p>
+    </div>
+
+    <p class="note">
+      A Node.js CLI in <code>week14.2/grade-calculator/</code>. It reads five students from
+      <code>students.json</code>, works out each average and letter grade, writes
+      <code>grades.json</code> and prints a table. Edit the table below and press
+      <strong>Run grades.js</strong>; the page runs the same calculation as the script.
+    </p>
+
+    <div class="exercise-grid">
+      <article class="exercise-card exercise-card--wide" id="grade-demo">
+        <header class="exercise-head"><span class="exercise-tag">LIVE</span><h3>Try the calculator</h3></header>
+        <p class="exercise-desc">
+          Valid scores are numbers from 0 to 100. The letter grade uses the exact average:
+          89.99 is a B, 90 is an A. Download either JSON file to use with the real CLI.
+        </p>
+        <div data-grade-calc>
+          <noscript>
+            <p>The calculator needs JavaScript. Run the real CLI with
+            <code>cd week14.2/grade-calculator &amp;&amp; node grades.js</code>.</p>
+          </noscript>
+        </div>
+      </article>
+
+      <article class="exercise-card">
+        <header class="exercise-head"><span class="exercise-tag">REQ</span><h3>What the script must do</h3></header>
+        <ul class="req-list">
+          <li>Read <code>students.json</code> with <code>fs</code></li>
+          <li>Average the three scores per student</li>
+          <li>Assign A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, else F</li>
+          <li>Write <code>grades.json</code> with average and grade</li>
+          <li>Print a formatted table, class average and grade counts</li>
+          <li>Bad input: one short error and exit code 1, no crash</li>
+        </ul>
+        <details class="code-disclosure">
+          <summary>View the grading functions</summary>
+          <pre><code>function letterGrade(average) {
+  if (average &gt;= 90) return 'A';
+  if (average &gt;= 80) return 'B';
+  if (average &gt;= 70) return 'C';
+  if (average &gt;= 60) return 'D';
+  return 'F';
+}
+
+const average = scores.reduce((a, b) =&gt; a + b, 0) / scores.length;
+const grade = letterGrade(average); // exact, not rounded</code></pre>
+        </details>
+      </article>
+
+      <article class="exercise-card">
+        <header class="exercise-head"><span class="exercise-tag">RUN</span><h3>Run the real CLI</h3></header>
+        <pre><code>cd week14.2/grade-calculator
+
+node grades.js
+# students.json -&gt; grades.json
+
+node grades.js my-students.json my-report.json
+
+# error cases
+node grades.js nope.json
+node grades.js bad.json</code></pre>
+        <p class="exercise-desc" style="margin-top:10px">
+          Column widths come from the longest cell, so longer names still line up.
+          Averages are stored to 2 decimals; the grade uses the unrounded value.
+        </p>
+        <div class="btn-row" style="margin-top:12px">
+          <a class="btn btn-primary" href="grade-calculator/grades.js">grades.js</a>
+          <a class="btn" href="grade-calculator/README.md">README</a>
         </div>
       </article>
     </div>
 
-    <!-- ============ Quizzes ============ -->
-    <div class="section-heading section-heading-spaced">
-      <h2>Quiz 1–8</h2>
-      <p>Deck pp. 8–38 · answers and reasoning</p>
-    </div>
-
-    <p class="note">
-      All eight sprint quizzes from the deck. Try the question first, then open the answer.
-      The correct option is marked in the disclosure.
-    </p>
-
-    <div class="exercise-grid">
-      <article class="exercise-card" id="q1">
-        <header class="exercise-head"><span class="exercise-tag">Q1</span><h3>The right response</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> <code>DELETE /api/users/1</code> succeeded and there is
-          nothing to send back. Which response is the best fit?
-        </p>
-        <ol class="quiz-opts">
-          <li><code>res.send('deleted')</code></li>
-          <li><code>res.status(204).send()</code></li>
-          <li><code>res.status(404).json({ error: 'Not found' })</code></li>
-          <li><code>res.status(201).json(user)</code></li>
-          <li><code>res.redirect('/api/users')</code></li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>B — <code>res.status(204).send()</code>.</strong> 204 No Content means
-          &ldquo;success, and no body&rdquo;, which is the standard DELETE response. 200 with a
-          text body works but is not the convention; 404 would say the user did not exist;
-          201 belongs to a create.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q2">
-        <header class="exercise-head"><span class="exercise-tag">Q2</span><h3>PUT replaces</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> the stored user is
-          <code>{ id: 2, name: "Bob", email: "bob@x.kr" }</code> and the PUT body is
-          <code>{ "name": "Bobby" }</code>. What is stored afterwards?
-        </p>
-        <ol class="quiz-opts">
-          <li><code>{ id: 2, name: "Bobby", email: "bob@x.kr" }</code></li>
-          <li><code>{ id: 2, name: "Bobby" }</code></li>
-          <li>It throws an error</li>
-          <li><code>{ name: "Bobby" }</code></li>
-          <li>The user is unchanged</li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>B — <code>{ id: 2, name: "Bobby" }</code>.</strong> The assignment builds
-          a brand-new object from the id and the body only, so <code>email</code> disappears.
-          PUT means &ldquo;replace the whole resource&rdquo;; keeping the email would be PATCH.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q3">
-        <header class="exercise-head"><span class="exercise-tag">Q3</span><h3>Parameters are strings</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> a client requests <code>GET /api/products/42</code> and the
-          route is <code>app.get("/api/products/:id", …)</code>. What is
-          <code>typeof req.params.id</code>?
-        </p>
-        <ol class="quiz-opts">
-          <li><code>"number"</code></li>
-          <li><code>"string"</code></li>
-          <li><code>"undefined"</code></li>
-          <li><code>"object"</code></li>
-          <li><code>"boolean"</code></li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>B — <code>"string"</code>.</strong> Express does no type conversion; the
-          URL is text, so the parameter is text. Convert with
-          <code>+req.params.id</code> or <code>parseInt(req.params.id, 10)</code> before
-          comparing it with a number.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q4">
-        <header class="exercise-head"><span class="exercise-tag">Q4</span><h3>The hanging request</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> a handler logs <code>"got it"</code> but never calls
-          <code>res.send</code>, <code>res.json</code> or <code>res.end</code>. What does the
-          client experience?
-        </p>
-        <ol class="quiz-opts">
-          <li>An immediate 200 with an empty body</li>
-          <li>A 404 Not Found</li>
-          <li>The request hangs until the client gives up</li>
-          <li>Express automatically sends a 500</li>
-          <li>The connection closes immediately</li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>C — the request hangs.</strong> Express never answers on your behalf. The
-          route matched, so 404 is not used, and nothing threw, so there is no 500. Always end
-          the response in every code path.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q5">
-        <header class="exercise-head"><span class="exercise-tag">Q5</span><h3>Forgetting next()</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> a middleware logs the URL but never calls
-          <code>next()</code> and never sends a response. What happens to
-          <code>GET /api/users</code>?
-        </p>
-        <ol class="quiz-opts">
-          <li>The route handler runs normally</li>
-          <li>Express calls <code>next()</code> automatically</li>
-          <li>The request hangs and the handler is never reached</li>
-          <li>Express answers 404</li>
-          <li>Express answers 500</li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>C — it hangs.</strong> The pipeline stops at that middleware: nothing ends
-          the response and nothing continues. Express never calls <code>next()</code> for you;
-          passing control on is the middleware's whole contract.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q6">
-        <header class="exercise-head"><span class="exercise-tag">Q6</span><h3>Async errors: 4 vs 5</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong>
-          <code>app.get("/x", async (req, res) =&gt; { throw new Error("fail"); })</code> has no
-          try/catch. What happens on a request to <code>/x</code>?
-        </p>
-        <ol class="quiz-opts">
-          <li>Both versions answer 500 through the error handler</li>
-          <li>Express 5 answers 500; Express 4 leaves an unhandled rejection and Node exits</li>
-          <li>Both versions crash</li>
-          <li>Both hang until the client times out</li>
-          <li>Express 4 handles it and Express 5 crashes</li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>B.</strong> Express 5 awaits the returned promise and calls
-          <code>next(err)</code> on rejection. Express 4 does not look at that promise, and
-          since Node 15 an unhandled rejection ends the process.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q7">
-        <header class="exercise-head"><span class="exercise-tag">Q7</span><h3>The preflight request</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> a React page on
-          <code>https://myapp.vercel.app</code> sends a JSON <code>PUT</code> to an API on
-          another origin. What does the browser send first?
-        </p>
-        <ol class="quiz-opts">
-          <li>The PUT request, immediately</li>
-          <li>An <code>OPTIONS</code> preflight asking which methods and headers are allowed</li>
-          <li>A <code>HEAD</code> request to check the server exists</li>
-          <li>Nothing — the browser blocks it silently</li>
-          <li>A <code>GET</code> to the root path</li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>B — an OPTIONS preflight.</strong> It carries <code>Origin</code>,
-          <code>Access-Control-Request-Method</code> and
-          <code>-Headers</code>. The real PUT is sent only after a 2xx answer with matching
-          <code>Access-Control-Allow-*</code> headers — which is exactly what <code>cors()</code>
-          provides.</p>
-        </details>
-      </article>
-
-      <article class="exercise-card" id="q8">
-        <header class="exercise-head"><span class="exercise-tag">Q8</span><h3>Choosing a status</h3></header>
-        <p class="exercise-desc">
-          <strong>Question:</strong> <code>POST /api/users</code> arrives with valid JSON, but
-          the required <code>email</code> field is missing. Which status fits best?
-        </p>
-        <ol class="quiz-opts">
-          <li>200 OK</li>
-          <li>201 Created</li>
-          <li>400 Bad Request</li>
-          <li>404 Not Found</li>
-          <li>500 Internal Server Error</li>
-        </ol>
-        <details class="answer">
-          <summary>Show answer</summary>
-          <p><strong>C — 400 Bad Request.</strong> The client sent invalid input, so nothing was
-          created. The body should name the missing field: 
-          <code>{ "error": "name and email are required" }</code>. 422 is also used by some
-          APIs for validation failures.</p>
-        </details>
-      </article>
-    </div>
-
-    <!-- ============ Study guide exercises ============ -->
-    <div class="section-heading section-heading-spaced">
-      <h2>Study-guide exercises</h2>
-      <p>Four questions · code answers</p>
+    <!-- ================= Exercises ================= -->
+    <div class="section-heading section-heading-spaced" id="exercises">
+      <h2>Practice Exercises 1–4</h2>
+      <p>Study guide · 25%</p>
     </div>
 
     <div class="exercise-grid">
       <article class="exercise-card" id="ex1">
-        <header class="exercise-head"><span class="exercise-tag">E1</span><h3>Forgetting next()</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E1</span><h3>readFileSync vs readFile</h3></header>
         <p class="exercise-desc">
-          <strong>Question:</strong> what happens if you forget to call <code>next()</code> in a
-          middleware function?
+          <strong>Question:</strong> what is the main difference between
+          <code>readFileSync</code> and <code>readFile</code>?
         </p>
         <details class="answer">
           <summary>Show answer</summary>
-          <p>
-            Control never leaves that middleware. No later middleware and no route handler runs,
-            and because nothing sends a response either, the request hangs until the client or
-            server times out. The fix is one line: call <code>next()</code> when you are done, or
-            end the response yourself (for example <code>res.status(401).json(...)</code>) and do
-            not call it.
-          </p>
-          <pre><code>app.use((req, res, next) =&gt; {
-  console.log(req.method, req.url);
-  next(); // WITHOUT THIS THE REQUEST HANGS
-});</code></pre>
+          <p><strong>Sync blocks the whole process.</strong> <code>readFileSync</code> does not
+          return until the file is fully read — no other request or callback runs meanwhile.
+          <code>readFile</code> (or <code>await fs.readFile</code>) starts the read, returns
+          control to the event loop immediately, and delivers the data later. In server code,
+          use the async form.</p>
         </details>
+        <div data-ex-demo="e1">
+          <noscript><p>Run <code>node exercises/e1-read-file.js</code> to see the order.</p></noscript>
+        </div>
+        <p class="exercise-desc"><a href="exercises/e1-read-file.js">Source: e1-read-file.js</a></p>
       </article>
 
       <article class="exercise-card" id="ex2">
-        <header class="exercise-head"><span class="exercise-tag">E2</span><h3>Create a user</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E2</span><h3>module.exports vs exports</h3></header>
         <p class="exercise-desc">
-          <strong>Question:</strong> write a route that creates a user. Return 400 when
-          <code>name</code> or <code>email</code> is missing, otherwise 201 with the new object.
+          <strong>Question:</strong> what is the difference between
+          <code>module.exports</code> and <code>exports</code> in CommonJS?
         </p>
         <details class="answer">
           <summary>Show answer</summary>
-          <p>
-            Validate before touching the store, then answer with the created resource so the
-            client gets its new id.
-          </p>
-          <pre><code>app.post('/api/users', (req, res) =&gt; {
-  const { name, email } = req.body;
-
-  if (!name || !email) {
-    return res.status(400).json({
-      error: 'name and email are required'
-    });
-  }
-
-  const user = { id: nextId++, name, email };
-  users.push(user);
-  res.status(201).json(user);
-});</code></pre>
-          <p>
-            This only works if <code>app.use(express.json())</code> ran earlier — otherwise
-            <code>req.body</code> is undefined in Express 5 and destructuring throws.
-          </p>
+          <p><code>exports</code> is just a reference to <code>module.exports</code>.
+          <code>exports.add = fn</code> works because it adds a property to the same object.
+          <code>exports = fn</code> reassigns the local variable only — <code>require()</code>
+          still returns the original, empty object. To export one value, assign
+          <code>module.exports = fn</code>.</p>
         </details>
+        <div data-ex-demo="e2">
+          <noscript><p>Run <code>node exercises/e2-modules/index.js</code>.</p></noscript>
+        </div>
+        <p class="exercise-desc"><a href="exercises/e2-modules/index.js">Source: e2-modules/</a></p>
       </article>
 
       <article class="exercise-card" id="ex3">
-        <header class="exercise-head"><span class="exercise-tag">E3</span><h3>params, query and body</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E3</span><h3>List files and sizes</h3></header>
         <p class="exercise-desc">
-          <strong>Question:</strong> what is the difference between <code>req.params</code>,
-          <code>req.query</code> and <code>req.body</code>?
+          <strong>Question:</strong> write a script that reads all files in the current
+          directory and prints their names and sizes.
         </p>
         <details class="answer">
           <summary>Show answer</summary>
-          <p>
-            <code>req.params</code> holds named segments from the route path
-            (<code>/users/:id</code> → <code>{ id: "42" }</code>).
-            <code>req.query</code> holds the key/value pairs after <code>?</code>
-            (<code>?page=2</code> → <code>{ page: "2" }</code>). <code>req.body</code> holds the
-            parsed payload of a POST, PUT or PATCH, and only exists when a body parser such as
-            <code>express.json()</code> has run. Params and query values are always strings.
-          </p>
-          <pre><code>// GET /api/users/42/posts?page=2
-app.get('/api/users/:id/posts', (req, res) =&gt; {
-  req.params.id;  // "42"  — from the path
-  req.query.page; // "2"   — from ?page=2
+          <p><code>fs.readdirSync(dir, { withFileTypes: true })</code> lists entries;
+          <code>fs.statSync(path).size</code> gives bytes. Skip folders with
+          <code>entry.isFile()</code>, and build paths with <code>path.join</code>.</p>
+          <pre><code>const fs = require('node:fs');
+const path = require('node:path');
 
-  // POST body: {"title": "Hello"}
-  req.body.title; // "Hello" — needs express.json()
-});</code></pre>
+for (const entry of fs.readdirSync('.', { withFileTypes: true })) {
+  if (!entry.isFile()) continue;
+  const { size } = fs.statSync(path.join('.', entry.name));
+  console.log(`${entry.name}: ${size} bytes`);
+}</code></pre>
         </details>
+        <div data-ex-demo="e3">
+          <noscript><p>Run <code>node exercises/e3-list-files.js</code>.</p></noscript>
+        </div>
+        <p class="exercise-desc"><a href="exercises/e3-list-files.js">Source: e3-list-files.js</a></p>
       </article>
 
       <article class="exercise-card" id="ex4">
-        <header class="exercise-head"><span class="exercise-tag">E4</span><h3>The order of express.json()</h3></header>
+        <header class="exercise-head"><span class="exercise-tag">E4</span><h3>Why ignore node_modules</h3></header>
         <p class="exercise-desc">
-          <strong>Question:</strong> why is the order of
-          <code>app.use(express.json())</code> important?
+          <strong>Question:</strong> why should <code>node_modules</code> be added to
+          <code>.gitignore</code>?
         </p>
         <details class="answer">
           <summary>Show answer</summary>
-          <p>
-            Middleware runs in registration order. A route defined before the parser runs before
-            the body is read, so in Express 5 <code>req.body</code> is <code>undefined</code> and
-            destructuring it throws. In Express 4 it would be <code>{}</code>, so validation
-            fails even though the client sent a valid body. Register the parser once, before any
-            route that reads <code>req.body</code> — usually right after CORS.
-          </p>
-          <pre><code>const app = express();
+          <p>It is large (thousands of files), fully reproducible from
+          <code>package.json</code> + <code>package-lock.json</code>, and can contain
+          platform-specific binaries. Committing it bloats the repository, slows clones and
+          diffs, and breaks on another OS. A teammate runs <code>npm install</code>
+          instead.</p>
+        </details>
+        <div data-ex-demo="e4">
+          <noscript><p>Run <code>node exercises/e4-gitignore.js</code>.</p></noscript>
+        </div>
+        <p class="exercise-desc"><a href="exercises/e4-gitignore.js">Source: e4-gitignore.js</a></p>
+      </article>
+    </div>
 
-app.use(cors());
-app.use(express.json());   // FIRST
-app.use('/api/users', usersRouter);
+    <!-- ================= Personal page ================= -->
+    <div class="section-heading section-heading-spaced" id="personal">
+      <h2>Personal page update</h2>
+      <p>25% · Node.js elements in the portfolio</p>
+    </div>
 
-// Not like this:
-// app.use('/api/users', usersRouter);
-// app.use(express.json()); // too late for the router above</code></pre>
+    <div class="exercise-grid">
+      <article class="exercise-card exercise-card--wide" id="personal-card">
+        <header class="exercise-head"><span class="exercise-tag">PORT</span><h3>Node.js belongs on the portfolio</h3></header>
+        <p class="exercise-desc">
+          The coursework portfolio lives in its own repository, so this deliverable is a
+          standalone section that can be dropped into it. It documents the server-side work
+          and demonstrates the flow the portfolio's contact form uses: the browser sends JSON,
+          the Node endpoint in <code>week14.2/contact-api/</code> validates it and answers
+          <code>201</code> or <code>400</code>.
+        </p>
+        <ul class="req-list">
+          <li>A short explanation of browser JavaScript vs Node.js</li>
+          <li>Links to the live lab, the calculator source and this report</li>
+          <li>A contact form that posts to a Node endpoint and shows the JSON response</li>
+          <li>Server-side validation: missing or invalid fields get a 400, never a crash</li>
+        </ul>
+        <div class="btn-row" style="margin-top:14px">
+          <a class="btn btn-primary" href="personal/index.html">Open the Node.js section →</a>
+          <a class="btn" href="contact-api/server.js">Contact API source</a>
+          <a class="btn" href="node-lab/server.js">Server source</a>
+          <a class="btn" href="../week14/task1.html">Week 14 API integration</a>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================= Quizzes ================= -->
+    <div class="section-heading section-heading-spaced" id="quizzes">
+      <h2>Sprint quiz 1–8</h2>
+      <p>Deck pp. 6–43 · answer and reasoning</p>
+    </div>
+
+    <p class="note">
+      All eight quizzes from the deck. Pick an option first, then open the answer. The correct
+      choice is marked in the disclosure.
+    </p>
+
+    <div class="exercise-grid">
+      <article class="exercise-card" id="q1">
+        <header class="exercise-head"><span class="exercise-tag">Q1</span><h3>Browser or Node?</h3></header>
+        <p class="exercise-desc"><strong>Question:</strong> which of these is available in Node.js but NOT in a browser page?</p>
+        <ol class="quiz-opts">
+          <li><code>document.getElementById("app")</code></li>
+          <li><code>fetch("https://api.github.com")</code></li>
+          <li><code>require("fs")</code></li>
+          <li><code>window.addEventListener("click", …)</code></li>
+          <li><code>localStorage.setItem("a", "1")</code></li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>C — <code>require("fs")</code>.</strong> The file system is a Node-only
+          capability; browsers sandbox pages. <code>document</code>, <code>window</code> and
+          <code>localStorage</code> are browser APIs, and <code>fetch</code> exists in both.</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q2">
+        <header class="exercise-head"><span class="exercise-tag">Q2</span><h3>Importing with CommonJS</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> <code>math.js</code> ends with
+          <code>module.exports = { add, multiply }</code>. Which line imports only
+          <code>add</code>?
+        </p>
+        <ol class="quiz-opts">
+          <li><code>const add = require('./math');</code></li>
+          <li><code>import { add } from './math.js';</code></li>
+          <li><code>const { add } = require('./math');</code></li>
+          <li><code>module.import('./math').add</code></li>
+          <li><code>require('./math') = add;</code></li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>C.</strong> <code>require</code> returns the exports object, so
+          destructuring picks out <code>add</code>. Option A takes the whole object (calling it
+          fails), B is ESM syntax, D does not exist, E is not valid JavaScript.</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q3">
+        <header class="exercise-head"><span class="exercise-tag">Q3</span><h3>Mixing module systems</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> <code>package.json</code> has
+          <code>"type": "module"</code> and <code>app.js</code> starts with
+          <code>const fs = require("fs")</code>. What happens?
+        </p>
+        <ol class="quiz-opts">
+          <li>It works: <code>require</code> is always available</li>
+          <li><code>ReferenceError: require is not defined in ES module scope</code></li>
+          <li>Node ignores the type field for <code>.js</code></li>
+          <li><code>SyntaxError</code> because of <code>const</code></li>
+          <li>Node converts <code>require</code> into <code>import</code></li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>B.</strong> <code>"type": "module"</code> makes every <code>.js</code> file
+          an ES module, where <code>require</code> does not exist. Use <code>import</code>,
+          rename to <code>.cjs</code>, or remove the field.</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q4">
+        <header class="exercise-head"><span class="exercise-tag">Q4</span><h3>Predict the output</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> what does this print? <code>log("A")</code>,
+          <code>setTimeout(log("B"), 0)</code>, <code>Promise.then(log("C"))</code>,
+          <code>process.nextTick(log("D"))</code>, <code>log("E")</code>.
+        </p>
+        <ol class="quiz-opts">
+          <li>A E B C D</li>
+          <li>A E D C B</li>
+          <li>A B C D E</li>
+          <li>A E C D B</li>
+          <li>A D C B E</li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>B — A E D C B.</strong> Synchronous code runs first (A, E), then the
+          <code>nextTick</code> queue (D), then promise microtasks (C), then timers (B).</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q5">
+        <header class="exercise-head"><span class="exercise-tag">Q5</span><h3>Unhandled rejections</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> a function calls <code>fsp.readFile("missing.txt")</code>
+          but never awaits it and adds no <code>catch</code>. What does Node 15+ do?
+        </p>
+        <ol class="quiz-opts">
+          <li>Prints a warning and keeps running</li>
+          <li>Terminates the process with an error</li>
+          <li>Silently ignores the failure</li>
+          <li>Retries until the file appears</li>
+          <li>Resolves with an empty string</li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>B.</strong> Since Node 15 an unhandled promise rejection is fatal by
+          default. Wait for the promise in <code>try</code>/<code>catch</code>, or install a
+          <code>process.on('unhandledRejection')</code> logger.</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q6">
+        <header class="exercise-head"><span class="exercise-tag">Q6</span><h3>The crashing server</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> in the first <code>http</code> example, a request to
+          <code>/nope</code> crashed the whole server. Why?
+        </p>
+        <ol class="quiz-opts">
+          <li><code>/nope</code> is not a valid URL</li>
+          <li><code>writeHead</code> ran twice → <code>ERR_HTTP_HEADERS_SENT</code></li>
+          <li><code>res.end</code> is asynchronous</li>
+          <li>HTTP does not allow 404 responses</li>
+          <li><code>listen()</code> was never called</li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>B.</strong> The 200 headers were already sent, then the 404 branch called
+          <code>writeHead</code> again. Nothing caught the throw, so the process exited. Write
+          headers once per branch.</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q7">
+        <header class="exercise-head"><span class="exercise-tag">Q7</span><h3>Reading a version range</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> <code>package.json</code> says
+          <code>"express": "^5.1.0"</code>. Which version can npm install?
+        </p>
+        <ol class="quiz-opts">
+          <li>4.21.2</li>
+          <li>5.0.9</li>
+          <li>5.9.3</li>
+          <li>6.0.0</li>
+          <li>5.1.0-beta.1</li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>C — 5.9.3.</strong> <code>^5.1.0</code> means
+          <code>&gt;=5.1.0 &lt;6.0.0</code>: newer minor and patch releases are fine, the next
+          major is not. Pre-releases sort below 5.1.0, so E is excluded.</p>
+        </details>
+      </article>
+
+      <article class="exercise-card" id="q8">
+        <header class="exercise-head"><span class="exercise-tag">Q8</span><h3>Handling secrets</h3></header>
+        <p class="exercise-desc">
+          <strong>Question:</strong> which statement about a <code>.env</code> file is correct?
+        </p>
+        <ol class="quiz-opts">
+          <li>Commit it so every teammate has the secrets</li>
+          <li>Add it to <code>.gitignore</code> and share <code>.env.example</code></li>
+          <li>Node.js loads every <code>.env</code> automatically</li>
+          <li><code>dotenv.config()</code> can run after <code>process.env</code> is read</li>
+          <li>Values in <code>.env</code> are encrypted</li>
+        </ol>
+        <details class="answer">
+          <summary>Show answer</summary>
+          <p><strong>B.</strong> Keep the real file local, document the keys in
+          <code>.env.example</code>. Node does not read <code>.env</code> alone, dotenv must
+          run first, and the values are plain text.</p>
         </details>
       </article>
     </div>
 
-    <!-- ============ Capstone ============ -->
-    <div class="section-heading section-heading-spaced">
-      <h2>Capstone kickoff</h2>
-      <p>Deck pp. 41–45 · demo Friday</p>
-    </div>
-
-    <div class="exercise-grid">
-      <article class="exercise-card exercise-card--wide" id="capstone">
-        <header class="exercise-head"><span class="exercise-tag">CAP</span><h3>Full stack, deployed, demonstrated</h3></header>
-        <p class="exercise-desc">
-          The capstone puts every week together: a React frontend, an Express API with real data
-          operations, and two deployments. The Week 14 portfolio is the frontend starting point;
-          this starter is the backend.
-        </p>
-        <ul class="req-list">
-          <li>Full-stack app: React frontend + Express API backend</li>
-          <li>At least 3 pages with React Router and proper navigation</li>
-          <li>At least 2 API endpoints with real data operations</li>
-          <li>Responsive design that works on mobile</li>
-          <li>GitHub repository with meaningful commit history</li>
-          <li>Deployed: Vercel for the frontend, Render or Railway for the API</li>
-          <li>README with description, screenshots and setup instructions</li>
-          <li>Five-minute live demo in the Week 15 Friday session</li>
-        </ul>
-        <p class="exercise-desc" style="margin-top:12px">
-          <strong>Deployment path:</strong> read <code>PORT</code> from the host → put secrets in
-          the dashboard → allow the real frontend origin in CORS → point React at the API with
-          <code>VITE_API_URL</code> → add <code>/api/health</code> → test the live URL. Free
-          tiers sleep, so the first request after a pause can take 30+ seconds; say so in the
-          README.
-        </p>
-        <div class="idea-row" aria-label="Capstone project ideas">
-          <span class="idea">Task manager</span>
-          <span class="idea">Recipe finder</span>
-          <span class="idea">Grade tracker</span>
-          <span class="idea">Weather dashboard</span>
-          <span class="idea">Simple blog</span>
-          <span class="idea">Portfolio + contact backend</span>
-        </div>
-        <div class="btn-row" style="margin-top:14px">
-          <a class="btn btn-primary" href="playground/index.html">Rehearse the API</a>
-          <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/tree/main/week14.2/api">Use the starter</a>
-          <a class="btn" href="../week14/task1.html">Week 14 frontend</a>
-        </div>
-      </article>
-    </div>
-
-    <!-- ============ Takeaways ============ -->
+    <!-- ================= Takeaways ================= -->
     <div class="section-heading section-heading-spaced">
       <h2>Key takeaways</h2>
-      <p>Seven rules for the backend</p>
+      <p>Deck p. 47 · six rules</p>
     </div>
 
     <ol class="takeaway-grid">
-      <li class="takeaway"><span class="takeaway-num">01</span><p>Express wraps Node's <code>http</code> module with routing, middleware, JSON parsing and error handling.</p></li>
-      <li class="takeaway"><span class="takeaway-num">02</span><p>A route is method + path + handler; <code>:id</code> lives in <code>req.params</code> and query values in <code>req.query</code>.</p></li>
-      <li class="takeaway"><span class="takeaway-num">03</span><p>Middleware runs in registration order. Call <code>next()</code> or end the response — never neither.</p></li>
-      <li class="takeaway"><span class="takeaway-num">04</span><p>Full CRUD means the right status: <code>200</code>, <code>201</code>, <code>204</code>, <code>400</code>, <code>401</code>, <code>404</code>, <code>500</code>.</p></li>
-      <li class="takeaway"><span class="takeaway-num">05</span><p><code>express.Router()</code> keeps large apps organized: one file per resource, mounted on a prefix.</p></li>
-      <li class="takeaway"><span class="takeaway-num">06</span><p><code>cors()</code> lets the React frontend call the API, including the preflight; secrets stay on the server.</p></li>
-      <li class="takeaway"><span class="takeaway-num">07</span><p>Express 5 is the default: async errors reach the error handler. Node 18+ is required.</p></li>
+      <li class="takeaway"><span class="takeaway-num">01</span><p>Node.js runs JavaScript on the server with V8 and libuv.</p></li>
+      <li class="takeaway"><span class="takeaway-num">02</span><p>Non-blocking I/O handles many connections on one thread; sync calls stall everyone.</p></li>
+      <li class="takeaway"><span class="takeaway-num">03</span><p>CommonJS uses <code>require</code>, ESM uses <code>import</code> — never mix them in one project.</p></li>
+      <li class="takeaway"><span class="takeaway-num">04</span><p><code>fs</code>, <code>path</code> and <code>http</code> ship with Node; no install needed.</p></li>
+      <li class="takeaway"><span class="takeaway-num">05</span><p><code>npm</code> manages dependencies and scripts; commit the lockfile, not <code>node_modules</code>.</p></li>
+      <li class="takeaway"><span class="takeaway-num">06</span><p><code>async</code>/<code>await</code> with <code>try</code>/<code>catch</code> is the modern default — unhandled rejections end the process.</p></li>
     </ol>
 
     <nav class="page-nav" aria-label="Related pages">
-      <a class="btn btn-primary" href="playground/index.html">API playground</a>
-      <a class="btn" href="https://github.com/olimjonovziyodulloh-coder/web_programming/tree/main/week14.2/api">API source</a>
-      <a class="btn" href="../week14/task1.html">Week 14 — API integration</a>
+      <a class="btn btn-primary" href="node-lab/README.md">Node.js lab</a>
+      <a class="btn" href="grade-calculator/README.md">Grade calculator</a>
+      <a class="btn" href="exercises/README.md">Exercises 1–4</a>
+      <a class="btn" href="personal/index.html">Personal page section</a>
+      <a class="btn" href="../week15/task1.html">Week 15 — Express.js</a>
       <a class="btn" href="../index.html">Course archive</a>
     </nav>
   </main>
@@ -967,6 +1003,6 @@ app.use('/api/users', usersRouter);
     <p>&copy; 2026 Olimjonov Ziyodulloh · Student ID 202537557 · Web Programming K0126_002</p>
   </footer>
 
-  <script src="playground/simulator.js"></script>
+  <script src="demos.js"></script>
 </body>
 </html>

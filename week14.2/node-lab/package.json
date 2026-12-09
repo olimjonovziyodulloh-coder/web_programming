@@ -1,0 +1,20 @@
+{
+  "name": "week14-2-node-lab",
+  "version": "1.0.0",
+  "description": "Week 14.2 lab: a simple Node.js HTTP server built with http, fs and dotenv",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "node",
+    "http",
+    "week14.2"
+  ],
+  "author": "Olimjonov Ziyodulloh",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  }
+}

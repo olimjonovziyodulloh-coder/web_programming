@@ -3,7 +3,7 @@
  * A complete, runnable starter: CORS, JSON parsing, logging, two CRUD
  * resources, an auth-guarded route, a health check, a 404 and an error handler.
  *
- * Run:  cd week14.2/api && npm install && npm start
+ * Run:  cd week15/api && npm install && npm start
  * Test: curl http://localhost:3000/api/health
  */
 const express = require("express");

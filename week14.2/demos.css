@@ -1,0 +1,109 @@
+/* Week 14.2 — interactive Node.js lab demos.
+   Shared by task1.html. Palette comes from the archive theme. */
+
+.nd{
+  --nd-bg:#121011; --nd-line:#2a2426; --nd-line-hi:#3a3234;
+  --nd-gold:#b8924f; --nd-gold-light:#d9b877; --nd-gold-soft:#8d7240;
+  --nd-text:#e6e1db; --nd-muted:#a8a29b; --nd-dim:#8f8a86;
+  --nd-blue:#2c4a86; --nd-blue-deep:#17284a;
+  display:grid;gap:12px;min-width:0;
+  font-family:"Inter",Arial,Helvetica,sans-serif;color:var(--nd-text);
+}
+.nd *{min-width:0}
+.nd button{font:inherit}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.nd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.nd-chip{min-height:34px;padding:6px 12px;background:#221c1e;border:1px solid var(--nd-line);border-radius:2px;color:#d8d2ca;font:600 12.5px/1.3 "Rajdhani","Arial Narrow",Arial,sans-serif;letter-spacing:0.04em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.nd-chip:hover{border-color:var(--nd-gold);color:var(--nd-gold-light)}
+.nd-chip:focus-visible{outline:2px solid var(--nd-gold);outline-offset:3px}
+.nd-chip.is-danger:hover{border-color:#9c2b2b;color:#efc9c9}
+.nd-chip.is-active{border-color:var(--nd-gold-soft);background:#2a2022;color:var(--nd-gold-light)}
+
+.nd-board{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:12px;align-items:start}
+.nd-panel{display:grid;gap:8px;min-width:0;padding:12px 14px;background:var(--nd-bg);border:1px solid var(--nd-line)}
+.nd-panel h4{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--nd-gold);padding-bottom:6px;border-bottom:1px solid var(--nd-line)}
+
+.nd-routes{display:grid;gap:6px}
+.nd-route{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;min-height:40px;padding:7px 11px;background:#191517;border:1px solid var(--nd-line);color:#d8d2ca;font-size:12.5px;text-align:left;cursor:pointer}
+.nd-route:hover{border-color:var(--nd-gold-soft);background:#211b1d}
+.nd-route:focus-visible{outline:2px solid var(--nd-gold);outline-offset:2px}
+.nd-route code{font-size:0.94em;color:#e8e2da}
+.nd-route span{color:var(--nd-muted);font-size:11.5px}
+
+.nd-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--nd-muted)}
+.nd-status-code{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--nd-line-hi);background:#1d1a1c;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;color:#d8d2ca}
+.nd-status-code::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:currentColor}
+.nd-status-code.is-2xx{border-color:#3f6b4f;color:#a7d9b6}
+.nd-status-code.is-4xx{border-color:#7a4a2d;color:#e8b98d}
+.nd-status-code.is-5xx{border-color:#7c2f2f;color:#f0a6a6}
+.nd-status-code.is-idle{color:#a8a29b}
+
+.nd-headers{display:grid;gap:2px;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.nd-headers div{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:10px}
+.nd-headers dt{color:var(--nd-gold);overflow-wrap:anywhere}
+.nd-headers dd{color:#c7c0b8;overflow-wrap:anywhere}
+
+.nd-out{margin:0;padding:10px 12px;background:#09080a;border:1px solid var(--nd-line);border-radius:3px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d8d2ca;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;min-height:74px}
+.nd-out.is-empty{color:var(--nd-dim);font-style:italic}
+
+.nd-crash{background:#1c1214;border:1px solid #7c2f2f;border-left:3px solid #9c2b2b;color:#efc9c9;padding:9px 12px;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- grade calculator ---------- */
+.gc{display:grid;gap:12px}
+.gc-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;background:#241c1e;border:1px solid var(--nd-line);color:#e6e1db;font:600 12.5px/1.2 "Rajdhani","Arial Narrow",Arial,sans-serif;letter-spacing:0.05em;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.gc-btn:hover{border-color:var(--nd-gold);color:var(--nd-gold-light)}
+.gc-btn:focus-visible{outline:2px solid var(--nd-gold);outline-offset:3px}
+.gc-btn.is-primary{background:#5e1c1f;border-color:#9c2b2b;color:#f2e4d6}
+.gc-btn.is-primary:hover{background:#9c2b2b;border-color:var(--nd-gold-soft);color:#fff}
+.gc-btn.is-quiet{background:none;color:var(--nd-gold);text-decoration:underline;clip-path:none;padding:0 4px;min-height:30px}
+.gc-btn.is-quiet:hover{color:var(--nd-gold-light)}
+
+.gc-scroll{overflow-x:auto}
+.gc-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+.gc-table th,.gc-table td{padding:5px 6px;border-bottom:1px solid var(--nd-line);text-align:left}
+.gc-table th{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--nd-gold);background:#1a1618;white-space:nowrap}
+.gc-table td:first-child{color:var(--nd-gold-soft);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:700;width:30px}
+.gc-table input{width:100%;min-height:34px;padding:5px 7px;background:#0f0d0f;border:1px solid var(--nd-line);border-radius:2px;color:var(--nd-text);font:12px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gc-table input.gc-name{min-width:110px;font-family:"Inter",Arial,Helvetica,sans-serif}
+.gc-table input[aria-invalid="true"]{border-color:#c85a5a;background:#1c1214}
+.gc-table input:focus-visible{outline:2px solid var(--nd-gold);outline-offset:1px}
+.gc-remove{background:none;border:0;color:#c98b8b;font-size:15px;line-height:1;cursor:pointer;padding:6px}
+.gc-remove:hover{color:#f0a6a6}
+.gc-remove:focus-visible{outline:2px solid var(--nd-gold);outline-offset:2px}
+
+.gc-msg{min-height:20px;margin:0;font-size:12px;color:var(--nd-muted)}
+.gc-msg.is-error{color:#f0a6a6}
+
+.gc-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gc-sum{display:grid;gap:2px;padding:10px 12px;background:#191517;border:1px solid var(--nd-line);border-left:2px solid var(--nd-blue)}
+.gc-sum span{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:var(--nd-muted)}
+.gc-sum strong{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:20px;font-weight:700;color:#efe9e1;line-height:1.1}
+
+.gc-results{width:100%;border-collapse:collapse;font-size:12.5px}
+.gc-results th,.gc-results td{padding:6px 8px;border-bottom:1px solid var(--nd-line);text-align:left}
+.gc-results th{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--nd-gold);background:#1a1618}
+.gc-results td:last-child{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:700}
+.gc-grade{display:inline-grid;place-items:center;min-width:26px;min-height:24px;padding:0 5px;background:#17284a;border:1px solid var(--nd-blue);color:#c9d6ef;font-size:12px}
+.gc-grade.is-a{background:#1d3326;border-color:#3f6b4f;color:#a7d9b6}
+.gc-grade.is-f{background:#2c1416;border-color:#7c2f2f;color:#f0a6a6}
+
+/* ---------- exercise console ---------- */
+.ex-wrap{display:grid;gap:8px}
+.ex-run{justify-self:start}
+.ex-console{margin:0;padding:12px 14px;min-height:120px;background:#09080a;border:1px solid var(--nd-line);border-radius:3px;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d8d2ca;white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto}
+.ex-console .ok{color:#a7d9b6}
+.ex-console .dim{color:#8f8a86}
+.ex-console .warn{color:#e8b98d}
+
+@media (max-width:760px){
+  .nd-board{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px){
+  .gc-summary{grid-template-columns:1fr}
+  .gc-table th,.gc-table td{padding:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nd *,.gc *{transition:none !important}
+}
