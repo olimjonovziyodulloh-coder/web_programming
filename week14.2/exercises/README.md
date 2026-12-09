@@ -27,4 +27,13 @@ the data, because Node keeps running while the file is read.
 explains why it is regenerated with `npm install` from `package.json` and
 `package-lock.json`.
 
-Run the scripts from this folder.
+Run the scripts from this folder, or use the npm aliases from `week14.2/`:
+
+```bash
+npm run exercise:read-file
+npm run exercise:modules
+npm run exercise:list-files
+npm run exercise:gitignore
+```
+
+E3 lists this folder by default; pass a path to list another one.

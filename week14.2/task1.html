@@ -777,14 +777,15 @@ for (const entry of fs.readdirSync('.', { withFileTypes: true })) {
           The coursework portfolio lives in its own repository, so this deliverable is a
           standalone section that can be dropped into it. It documents the server-side work
           and demonstrates the flow the portfolio's contact form uses: the browser sends JSON,
-          the Node endpoint in <code>week14.2/contact-api/</code> validates it and answers
-          <code>201</code> or <code>400</code>.
+          the Node endpoint in <code>week14.2/contact-api/</code> validates it, appends it to
+          <code>data/messages.ndjson</code> and answers <code>201</code> or <code>400</code>.
         </p>
         <ul class="req-list">
           <li>A short explanation of browser JavaScript vs Node.js</li>
           <li>Links to the live lab, the calculator source and this report</li>
           <li>A contact form that posts to a Node endpoint and shows the JSON response</li>
           <li>Server-side validation: missing or invalid fields get a 400, never a crash</li>
+          <li>Accepted messages appended to <code>data/messages.ndjson</code> with <code>fs</code></li>
         </ul>
         <div class="btn-row" style="margin-top:14px">
           <a class="btn btn-primary" href="personal/index.html">Open the Node.js section →</a>

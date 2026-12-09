@@ -155,8 +155,8 @@
       <p class="subtitle">
         The portfolio is a static site, so its contact form has nothing to talk to. This
         section adds the missing half: a small Node.js endpoint that reads a JSON body,
-        validates it, and answers <code>201</code> or <code>400</code> — with no framework
-        and no crash on bad input.
+        validates it, appends it to a file, and answers <code>201</code> or <code>400</code>
+        — with no framework and no crash on bad input.
       </p>
 
       <div class="student">
@@ -197,7 +197,7 @@
           <li>Receives the request on a real socket</li>
           <li>Reads and parses the streamed body</li>
           <li>Re-validates every field — client checks can be skipped</li>
-          <li>Answers JSON with the right status code</li>
+          <li>Appends accepted messages with <code>fs</code>, then answers JSON</li>
         </ul>
       </article>
 
@@ -207,12 +207,14 @@
         <p>
           The endpoint below is <code>POST /api/contact</code> from
           <code>week14.2/contact-api/server.js</code> — real, runnable and
-          zero-dependency. A valid message gets
-          <code>201 Created</code> and an id; a missing or too-short field gets
+          zero-dependency. A valid message is appended to
+          <code>data/messages.ndjson</code> with <code>fs</code> and gets
+          <code>201 Created</code>; a missing or too-short field gets
           <code>400 Bad Request</code> with the list of problems. Everything stays inside one
           <code>http.createServer</code> callback, so there is no framework to install.
         </p>
         <pre><code>const http = require('node:http');
+const fs = require('node:fs');
 
 const server = http.createServer((req, res) =&gt; {
   if (req.method === 'POST' &amp;&amp; req.url === '/api/contact') {
@@ -243,8 +245,17 @@ const server = http.createServer((req, res) =&gt; {
         return res.end(JSON.stringify({ error: 'Validation failed', problems }));
       }
 
+      const entry = {
+        id: Date.now(),
+        name: data.name.trim(),
+        email: data.email.trim(),
+        message: data.message.trim()
+      };
+      fs.appendFile('data/messages.ndjson', JSON.stringify(entry) + '\n',
+        () =&gt; {}); // append-only: no read-modify-write race
+
       res.writeHead(201, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ id: Date.now(), received: data.name }));
+      res.end(JSON.stringify({ id: entry.id, received: entry.name, saved: true }));
     });
     return;
   }

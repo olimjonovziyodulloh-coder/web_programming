@@ -10,10 +10,26 @@
  * The port comes from PORT, defaulting to 3000; no dotenv needed for one value.
  */
 const http = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 
 const PORT = process.env.PORT || 3000;
 const MAX_BODY = 1024 * 100; // 100 KB is plenty for a contact message
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const DATA_DIR = path.join(__dirname, 'data');
+const MESSAGES_FILE = path.join(DATA_DIR, 'messages.ndjson');
+
+/**
+ * Append one message as a line of JSON.
+ *
+ * Append-only NDJSON keeps concurrent requests safe: two messages arriving
+ * together each get their own line, with no read-modify-write race that a
+ * shared JSON array would have.
+ */
+async function saveMessage(entry) {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.appendFile(MESSAGES_FILE, `${JSON.stringify(entry)}\n`, 'utf8');
+}
 
 function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
@@ -99,10 +115,23 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 400, { error: 'Validation failed', problems });
     }
 
-    // A real site would save this; the coursework version just echoes it.
-    return sendJson(res, 201, {
+    const entry = {
       id: Date.now(),
-      received: data.name.trim(),
+      name: data.name.trim(),
+      email: data.email.trim(),
+      message: data.message.trim(),
+      at: new Date().toISOString()
+    };
+
+    try {
+      await saveMessage(entry);
+    } catch {
+      return sendJson(res, 500, { error: 'Could not save the message' });
+    }
+
+    return sendJson(res, 201, {
+      id: entry.id,
+      received: entry.name,
       saved: true
     });
   }

@@ -32,6 +32,9 @@ curl -i -X POST http://localhost:3000/api/contact \
 # health check and 404
 curl -i http://localhost:3000/health
 curl -i http://localhost:3000/nope
+
+# every accepted message is appended here
+cat data/messages.ndjson
 ```
 
 ## Rules
@@ -50,5 +53,18 @@ everything: a request sent with `curl` skips HTML validation entirely.
 - `Access-Control-Allow-Origin: *` and the `OPTIONS` branch exist because the
   portfolio is served from GitHub Pages and the endpoint runs elsewhere.
 - The body is capped at 100 KB and the connection is dropped beyond that.
-- Nothing is persisted: the coursework version echoes an id so the form has
-  something real to display.
+- Accepted messages are appended to `data/messages.ndjson` with
+  `fs.appendFile`; the file is git-ignored because it is runtime data. NDJSON
+  is append-only, so two requests arriving together cannot overwrite each other.
+
+## Deploy it (optional)
+
+The server is host-agnostic and reads `PORT` from the environment:
+
+```bash
+# Render / Railway / Fly: build "npm install", start "npm start"
+# then set the portfolio form's endpoint to https://<service>/api/contact
+```
+
+GitHub Pages cannot run Node, which is why the live demo on the personal page
+simulates this endpoint in the browser.

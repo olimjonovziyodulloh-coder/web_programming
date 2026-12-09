@@ -1,0 +1,26 @@
+{
+  "name": "week14-2-nodejs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Week 14.2 — Introduction to Node.js: lab server, grade calculator, exercises and the personal-page contact API",
+  "main": "node-lab/server.js",
+  "scripts": {
+    "start": "node node-lab/server.js",
+    "grades": "node grade-calculator/grades.js",
+    "exercise:read-file": "node exercises/e1-read-file.js",
+    "exercise:modules": "node exercises/e2-modules/index.js",
+    "exercise:list-files": "node exercises/e3-list-files.js",
+    "exercise:gitignore": "node exercises/e4-gitignore.js",
+    "contact-api": "node contact-api/server.js"
+  },
+  "keywords": [
+    "node",
+    "http",
+    "week14.2"
+  ],
+  "author": "Olimjonov Ziyodulloh",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

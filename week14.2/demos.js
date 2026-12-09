@@ -661,13 +661,13 @@
     e3: [
       "Files in week14.2/exercises",
       "",
-      "README.md                        1284 bytes",
+      "README.md                        1512 bytes",
       "e1-read-file.js                   991 bytes",
-      "e3-list-files.js                  778 bytes",
+      "e3-list-files.js                  894 bytes",
       "e4-gitignore.js                  1926 bytes",
       "sample.txt                         68 bytes",
       "",
-      "5 files · 5047 bytes total",
+      "5 files · 5391 bytes total",
       "",
       "readdirSync returned the names; statSync gave each size.",
       "The e2-modules/ folder was skipped."

@@ -59,3 +59,18 @@ node-lab/
 - `.env` is ignored by git; `.env.example` documents the variables instead.
 - `fs.readFile` is asynchronous, so a slow disk never blocks other requests.
   A missing or broken `data.json` answers a clear `500` instead of crashing.
+
+## Deploy it (optional)
+
+GitHub Pages only serves static files, so a live server needs a host that runs
+Node (Render, Railway, Fly.io). The settings are the same everywhere:
+
+```text
+build:  npm install
+start:  npm start
+env:    PORT   (usually provided by the host; default 3000)
+```
+
+`PORT` is read from the environment, so the same code works locally and in the
+cloud. The browser simulator on the task page exists because the published
+site itself cannot start the process.
