@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e0d0f">
+  <meta name="description" content="A browser playground for the Week 14.2 Express 5 REST API: send requests, inspect status codes, headers, JSON bodies and the middleware trace without running a server.">
+  <title>Week 14.2 — Express API Playground</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&display=optional"></noscript>
+
+  <link rel="preload" as="script" href="simulator.js">
+  <link rel="stylesheet" href="playground.css">
+  <style>
+    :root{
+      --bg:#0e0d0f; --panel:#161416; --panel-hi:#1d1a1c; --line:#2e2729;
+      --crimson:#9c2b2b; --crimson-deep:#5e1c1f;
+      --gold:#b8924f; --gold-soft:#8d7240; --gold-light:#d9b877;
+      --text:#e6e1db; --muted:#8f8a86;
+      --reactor:#6fa8b8; --blue:#2c4a86; --blue-deep:#17284a; --web:#8fa0c4;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:"Inter",Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;position:relative}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse at 80% 0%,rgba(156,43,43,0.16),transparent 50%),radial-gradient(ellipse at 10% 100%,rgba(44,74,134,0.20),transparent 50%)}
+    a{color:var(--gold)} a:hover{color:var(--gold-light)}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .skip-link{position:absolute;left:-9999px;top:0.5rem;z-index:9999;background:#1a2744;color:#fff;padding:0.55rem 1rem;text-decoration:none;font-size:14px;border:2px solid var(--gold)}
+    .skip-link:focus{left:0.5rem}
+    header{position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:20px 24px 40px}
+    .header-top{max-width:1080px;margin:0 auto 32px;padding-bottom:12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:13px;color:#a8a29b;position:relative;z-index:1}
+    .header-top strong{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.6px;color:#c7c0b8}
+    .web{position:absolute;top:0;left:0;width:260px;height:260px;opacity:0.15;pointer-events:none;z-index:0}
+    .reactor{position:absolute;top:50%;right:max(-120px,calc(50% - 660px));width:360px;height:360px;transform:translateY(-50%);opacity:0.2;pointer-events:none;z-index:0}
+    .reactor .ring-slow{transform-origin:200px 200px;animation:spin 120s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .header-content{max-width:1080px;margin:0 auto;position:relative;z-index:1}
+    .kicker{color:var(--gold);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-weight:600;font-size:13.5px;letter-spacing:2px;text-transform:uppercase}
+    h1{margin-top:8px;font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:clamp(34px,6vw,56px);line-height:1.02;font-weight:700;letter-spacing:1px;color:#efe9e1}
+    .subtitle{margin-top:14px;max-width:680px;color:#a8a29b;font-size:15px}
+    .subtitle code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.9em}
+    main{max-width:1080px;margin:0 auto;padding:32px 24px 56px}
+    .lead{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px 16px;margin-bottom:18px;color:#c7c0b8;font-size:0.93rem}
+    .lead strong{color:#efe9e1}
+    .board{padding:16px;background:var(--panel);border:1px solid var(--line);position:relative;margin-bottom:28px}
+    .board::before,.board::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--gold-soft);pointer-events:none}
+    .board::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+    .board::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+    h2{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:24px;font-weight:700;letter-spacing:0.5px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+    h2 .num{color:var(--gold-soft);margin-right:8px}
+    .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-bottom:28px}
+    .card{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--crimson);min-width:0}
+    .card:nth-child(even){border-left-color:var(--blue)}
+    .card h3{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:17px;color:#f0e6d6;margin-bottom:4px}
+    .card p,.card li{font-size:0.88rem;color:#a8a29b}
+    .card ul{list-style:none;display:grid;gap:4px;margin-top:6px}
+    .card li{padding-left:16px;position:relative}
+    .card li::before{content:"";position:absolute;left:2px;top:0.6em;width:6px;height:6px;border:1px solid var(--gold-soft);transform:rotate(45deg)}
+    code{background:#241c1e;color:#e6e1db;padding:1px 5px;border-radius:3px;font-size:0.88em;overflow-wrap:anywhere}
+    pre{margin:10px 0 0;padding:12px 14px;background:#09080a;border:1px solid var(--line);border-radius:4px;color:#ddd6cc;overflow-x:auto;font:0.76rem/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
+    pre code{background:none;padding:0;color:inherit;font-size:inherit}
+    .table-wrap{overflow-x:auto;margin-bottom:28px;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;font-size:0.85rem;min-width:520px}
+    th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+    th{font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:12px;letter-spacing:0.09em;text-transform:uppercase;color:#d9b877;background:#1a1618}
+    td{color:#c7c0b8}
+    tbody tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+    td code{white-space:nowrap}
+    .nav{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 16px;background:#241c1e;border:1px solid var(--line);color:var(--text);font-family:"Rajdhani","Arial Narrow",Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:0.5px;text-decoration:none;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);transition:background .2s,border-color .2s,color .2s}
+    .btn:hover{border-color:var(--gold);color:var(--gold-light)}
+    .btn-primary{background:var(--crimson-deep);border-color:var(--crimson);color:#f2e4d6}
+    .btn-primary:hover{background:var(--crimson);border-color:var(--gold-soft);color:#fff}
+    footer{text-align:center;padding:26px 20px;border-top:1px solid var(--line);background:rgba(10,9,10,0.7)}
+    footer p{color:#8f8a86;font-size:13px}
+    @media (max-width:600px){
+      header{padding:16px 16px 30px}
+      main{padding:22px 14px 40px}
+      .board{padding:12px}
+      .web{width:180px;height:180px}
+      .reactor{width:240px;height:240px;right:-90px;opacity:0.14}
+      table{font-size:0.8rem}
+      th,td{padding:7px 9px}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reactor .ring-slow{animation:none}*,*::before,*::after{transition:none !important}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <svg class="web" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      <path d="M0 0L300 0M0 0L290 78M0 0L260 150M0 0L212 212M0 0L150 260M0 0L78 290M0 0L0 300M55 0 Q47 6 53 14M53 14 Q44 18 48 27M48 27 Q38 29 39 39M39 39 Q29 38 28 48M28 48 Q18 44 14 53M14 53 Q6 47 0 55M110 0 Q94 12 106 28M106 28 Q87 36 95 55M95 55 Q75 58 78 78M78 78 Q58 75 55 95M55 95 Q36 87 28 106M28 106 Q12 94 0 110M165 0 Q141 19 159 43M159 43 Q131 54 143 82M143 82 Q113 86 117 117M117 117 Q86 113 83 143M83 143 Q54 131 43 159M43 159 Q19 141 0 165M220 0 Q188 25 213 57M213 57 Q175 72 191 110M191 110 Q150 115 156 156M156 156 Q115 150 110 191M110 191 Q72 175 57 213M57 213 Q25 188 0 220M275 0 Q234 31 266 71M266 71 Q218 91 238 137M238 137 Q188 144 194 194M194 194 Q144 188 138 238M138 238 Q91 218 71 266M71 266 Q31 234 0 275" fill="none" stroke="var(--web)" stroke-width="1.2"/>
+    </svg>
+    <svg class="reactor" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="var(--reactor)" stroke-width="2">
+        <circle cx="200" cy="200" r="190" stroke-width="1"/>
+        <circle cx="200" cy="200" r="150"/>
+        <circle cx="200" cy="200" r="70"/>
+        <circle cx="200" cy="200" r="30" stroke-width="3"/>
+        <g class="ring-slow" stroke-width="14" stroke-dasharray="38 22"><circle cx="200" cy="200" r="110"/></g>
+        <g stroke-width="1">
+          <line x1="200" y1="10" x2="200" y2="50"/><line x1="200" y1="350" x2="200" y2="390"/>
+          <line x1="10" y1="200" x2="50" y2="200"/><line x1="350" y1="200" x2="390" y2="200"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="header-top">
+      <strong>Olimjonov Ziyodulloh</strong>
+      <span>Week 14.2 · <a href="../task1.html">Task report</a> · <a href="../../index.html">Course archive</a></span>
+    </div>
+
+    <div class="header-content">
+      <p class="kicker">Web Programming · K0126_002 · Express.js &amp; REST APIs</p>
+      <h1>API Playground</h1>
+      <p class="subtitle">
+        Send GET, POST, PUT, PATCH, DELETE and OPTIONS requests to a faithful browser
+        simulation of the Express 5 starter, then read the status, headers, JSON body and the
+        middleware trace for every step of the pipeline.
+      </p>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="lead">
+      <strong>This page is a simulation.</strong> GitHub Pages serves static files, so it cannot
+      start a Node process. The playground mirrors <code>week14.2/api</code> — same routes, same
+      guards, same status codes — entirely in the browser. Run the real server with
+      <code>cd week14.2/api &amp;&amp; npm install &amp;&amp; npm start</code>.
+    </p>
+
+    <h2>Request builder</h2>
+
+    <div class="board">
+      <div data-api-playground>
+        <script>
+          /* Reserve the rendered height before first paint so the simulator
+             cannot push the rest of the page down (Cumulative Layout Shift). */
+          (function () {
+            var w = document.documentElement.clientWidth || window.innerWidth;
+            var h = w < 340 ? 2010
+              : w < 380 ? 1920
+              : w < 420 ? 1810
+              : w < 460 ? 1740
+              : w < 500 ? 1610
+              : w < 560 ? 1560
+              : w < 640 ? 1450
+              : w < 760 ? 1400
+              : w < 900 ? 930
+              : w < 1100 ? 890
+              : 860;
+            var root = document.querySelector("[data-api-playground]");
+            if (root) root.style.minHeight = h + "px";
+          })();
+        </script>
+        <noscript>
+          <p>The playground needs JavaScript. The real API and its curl tests are documented in <a href="../api/README.md">week14.2/api/README.md</a>.</p>
+        </noscript>
+      </div>
+    </div>
+
+    <h2><span class="num">01</span> What to watch for</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Status codes carry the meaning</h3>
+        <ul>
+          <li><code>200</code> for a successful read or update</li>
+          <li><code>201</code> after a create, with the new object</li>
+          <li><code>204</code> after a delete, with no body at all</li>
+          <li><code>400</code> for invalid input, <code>401</code> for a missing token</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Middleware order is the behaviour</h3>
+        <ul>
+          <li><code>cors()</code> answers the preflight before anything else</li>
+          <li><code>express.json()</code> parses the body; malformed JSON stops the chain</li>
+          <li><code>logger()</code> only runs for requests that reach it</li>
+          <li>the error handler is last because it has four parameters</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>PUT versus PATCH</h3>
+        <ul>
+          <li><code>PUT /api/users/2 {"name":"Bobby"}</code> removes <code>email</code></li>
+          <li><code>PATCH</code> keeps every field you did not send</li>
+          <li>Both answer <code>404</code> when the id does not exist</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2><span class="num">02</span> Endpoint reference</h2>
+    <div class="table-wrap">
+      <table>
+        <caption class="skip-link">Express API endpoints</caption>
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Success</th><th scope="col">Failure</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GET</code></td><td><code>/api/health</code></td><td>200 health object</td><td>—</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/users</code></td><td>200 array</td><td>—</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/users/:id</code></td><td>200 user</td><td>404</td></tr>
+          <tr><td><code>POST</code></td><td><code>/api/users</code></td><td>201 created user</td><td>400 missing name or email</td></tr>
+          <tr><td><code>PUT</code></td><td><code>/api/users/:id</code></td><td>200 replaced user</td><td>404</td></tr>
+          <tr><td><code>PATCH</code></td><td><code>/api/users/:id</code></td><td>200 merged user</td><td>404</td></tr>
+          <tr><td><code>DELETE</code></td><td><code>/api/users/:id</code></td><td>204 no body</td><td>404</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/posts</code></td><td>200 array</td><td>—</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/private</code></td><td>200 with Bearer token</td><td>401 without it</td></tr>
+          <tr><td><code>GET</code></td><td><code>/api/crash</code></td><td>—</td><td>500 through the error handler</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="num">03</span> Run the real server</h2>
+    <pre><code>cd week14.2/api
+npm install
+npm start
+
+curl http://localhost:3000/api/health
+curl http://localhost:3000/api/users
+curl -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Cara","email":"cara@example.com"}'</code></pre>
+
+    <nav class="nav" aria-label="Related pages">
+      <a class="btn btn-primary" href="../task1.html">Week 14.2 task report</a>
+      <a class="btn" href="../api/README.md">API README</a>
+      <a class="btn" href="../../index.html">Course archive</a>
+    </nav>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Olimjonov Ziyodulloh · Student ID 202537557 · Web Programming K0126_002</p>
+  </footer>
+
+  <script src="simulator.js"></script>
+</body>
+</html>
