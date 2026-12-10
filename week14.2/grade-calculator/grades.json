@@ -1,7 +1,7 @@
 {
   "students": [
     {
-      "name": "Alice Kim",
+      "name": "Ziyodulloh",
       "scores": [
         94,
         88,
@@ -11,7 +11,7 @@
       "grade": "A"
     },
     {
-      "name": "Ben Lee",
+      "name": "Elbek",
       "scores": [
         79,
         84,
@@ -21,7 +21,7 @@
       "grade": "B"
     },
     {
-      "name": "Cara Park",
+      "name": "Muhammadamin",
       "scores": [
         73,
         69,
@@ -31,7 +31,7 @@
       "grade": "C"
     },
     {
-      "name": "Dane Choi",
+      "name": "Abdulaziz",
       "scores": [
         62,
         66,
@@ -41,7 +41,7 @@
       "grade": "D"
     },
     {
-      "name": "Elena Han",
+      "name": "Abubakr",
       "scores": [
         48,
         55,

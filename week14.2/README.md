@@ -9,8 +9,8 @@ All four graded parts (25% each) live in this folder.
 | 3 · Practice Exercises 1–4 | `exercises/` | `npm run exercise:*` |
 | 4 · Personal-page update | `personal/` + `contact-api/` | `npm run contact-api` |
 
-The written report with the lab simulator, calculator demo, exercise outputs and
-all eight quiz answers is `task1.html`.
+The written report with the lab simulator, the calculator demo and the exercise
+outputs is `task1.html`.
 
 ## Commands
 

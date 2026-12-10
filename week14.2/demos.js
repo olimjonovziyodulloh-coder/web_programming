@@ -198,11 +198,11 @@
   /* 2. Grade calculator                                               */
   /* ---------------------------------------------------------------- */
   var SAMPLE = [
-    { name: "Alice Kim", scores: [94, 88, 91] },
-    { name: "Ben Lee", scores: [79, 84, 81] },
-    { name: "Cara Park", scores: [73, 69, 76] },
-    { name: "Dane Choi", scores: [62, 66, 59] },
-    { name: "Elena Han", scores: [48, 55, 61] }
+    { name: "Ziyodulloh", scores: [94, 88, 91] },
+    { name: "Elbek", scores: [79, 84, 81] },
+    { name: "Muhammadamin", scores: [73, 69, 76] },
+    { name: "Abdulaziz", scores: [62, 66, 59] },
+    { name: "Abubakr", scores: [48, 55, 61] }
   ];
 
   var PRESETS = [

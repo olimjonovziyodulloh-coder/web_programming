@@ -20,7 +20,7 @@ numeric scores from 0 to 100:
 
 ```json
 [
-  { "name": "Alice Kim", "scores": [94, 88, 91] }
+  { "name": "Ziyodulloh", "scores": [94, 88, 91] }
 ]
 ```
 
@@ -42,11 +42,16 @@ The letter is computed from the **exact** average, so `89.99` is a B and only
 ```
 Student Grades (5 students)
 
-┌───┬───────────┬────────────┬─────────┬───────┐
-│ # │ Name      │ Scores     │ Average │ Grade │
-├───┼───────────┼────────────┼─────────┼───────┤
-│ 1 │ Alice Kim │ 94, 88, 91 │   91.00 │ A     │
-...
+┌───┬──────────────┬────────────┬─────────┬───────┐
+│ # │ Name         │ Scores     │ Average │ Grade │
+├───┼──────────────┼────────────┼─────────┼───────┤
+│ 1 │ Ziyodulloh   │ 94, 88, 91 │   91.00 │ A     │
+│ 2 │ Elbek        │ 79, 84, 81 │   81.33 │ B     │
+│ 3 │ Muhammadamin │ 73, 69, 76 │   72.67 │ C     │
+│ 4 │ Abdulaziz    │ 62, 66, 59 │   62.33 │ D     │
+│ 5 │ Abubakr      │ 48, 55, 61 │   54.67 │ F     │
+└───┴──────────────┴────────────┴─────────┴───────┘
+
 Class average: 72.40   A: 1  B: 1  C: 1  D: 1  F: 1
 Saved to grades.json
 ```
